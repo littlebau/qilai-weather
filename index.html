@@ -71,6 +71,11 @@
   footer{margin-top:38px;font-size:12.5px;color:var(--muted);line-height:1.7}
   footer a{color:var(--accent);text-decoration:none}
   .err{color:#dc2626}
+  .refresh{margin-left:auto;background:var(--accent);color:#fff;border:none;cursor:pointer;
+    border-radius:999px;padding:9px 20px;font-size:15px;font-weight:700;
+    box-shadow:var(--shadow);font-family:inherit}
+  .refresh:active{transform:scale(.97)}
+  .refresh[disabled]{opacity:.55;cursor:default}
 </style>
 </head>
 <body>
@@ -78,6 +83,7 @@
   <header>
     <h1>奇萊南華天氣看板</h1>
     <span class="sub">12/21（一）– 12/24（四）<span id="countdown"></span></span>
+    <button class="refresh" id="refreshBtn" type="button">即時更新</button>
   </header>
   <div class="updated" id="updated">載入中…</div>
 
@@ -246,7 +252,11 @@ function renderPlace(p, data){
   return sec;
 }
 
-(async function(){
+async function loadAll(){
+  const btn = document.getElementById("refreshBtn");
+  btn.disabled = true; btn.textContent = "更新中…";
+  document.getElementById("overview").innerHTML = "";
+  document.getElementById("places").innerHTML = "";
   try{
     const r = await fetch("data.json?t=" + Date.now());
     if(r.ok){
@@ -272,9 +282,12 @@ function renderPlace(p, data){
     document.getElementById("updated").textContent = "更新日期：" + t + "（台北時間）";
   }catch(e){
     document.getElementById("updated").innerHTML =
-      '<span class="err">天氣資料載入失敗，請重新整理頁面。</span>';
+      '<span class="err">天氣資料載入失敗，請按即時更新再試一次。</span>';
   }
-})();
+  btn.disabled = false; btn.textContent = "即時更新";
+}
+document.getElementById("refreshBtn").addEventListener("click", loadAll);
+loadAll();
 </script>
 </body>
 </html>
