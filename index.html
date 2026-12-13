@@ -6,59 +6,69 @@
 <title>奇萊南華天氣看板</title>
 <style>
   :root{
-    --bg:#f4f6f8; --card:#ffffff; --ink:#1c2733; --muted:#66788a;
-    --line:#dde5ec; --accent:#2563eb; --warm:#d97706; --cold:#0284c7;
+    --bg:#edf1f4; --card:#ffffff; --ink:#16232e; --muted:#68798a;
+    --line:#dbe4ec; --accent:#1d6fb8; --warm:#c96a08; --cold:#0277b6;
+    --shadow:0 1px 2px rgba(22,35,46,.05),0 8px 24px rgba(22,35,46,.06);
   }
   @media (prefers-color-scheme: dark){
-    :root{ --bg:#0f161d; --card:#18222c; --ink:#e8eff5; --muted:#93a7b8;
-      --line:#273646; --accent:#60a5fa; --warm:#fbbf24; --cold:#38bdf8; }
+    :root{ --bg:#0c131a; --card:#141f29; --ink:#e9f1f7; --muted:#8fa5b6;
+      --line:#233342; --accent:#5aa9e6; --warm:#f0a845; --cold:#4fc3f7;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35); }
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);
     font-family:-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
-    line-height:1.55}
-  .wrap{max-width:960px;margin:0 auto;padding:20px 16px 48px}
-  header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
-  header h1{margin:0;font-size:24px}
+    line-height:1.55;font-variant-numeric:tabular-nums}
+  .wrap{max-width:960px;margin:0 auto;padding:24px 16px 48px}
+  header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+  header h1{margin:0;font-size:25px;letter-spacing:.02em}
   .sub{color:var(--muted);font-size:14px}
   .updated{color:var(--muted);font-size:13px;margin-top:4px}
-  h2.sec{font-size:18px;margin:26px 0 10px}
-  .overview{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-  @media (max-width:720px){ .overview{grid-template-columns:repeat(2,1fr)} }
-  .ov{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
-  .ov .date{font-weight:700;font-size:15px}
-  .ov .wx{color:var(--muted);font-size:13px;margin-bottom:8px}
-  .ov .prow{display:flex;justify-content:space-between;font-size:14px;padding:3px 0;
-    border-top:1px dashed var(--line)}
-  .ov .prow:first-of-type{border-top:none}
-  .ov .pname{color:var(--muted)}
-  .ov .ptemp{font-weight:600}
-  .ov .prain{color:var(--muted);font-size:13px;min-width:52px;text-align:right}
-  .lo{color:var(--cold)} .hi{color:var(--warm)}
-  .daily{margin-top:14px;background:var(--card);border:1.5px solid var(--accent);
-    border-radius:12px;padding:12px 16px;font-size:15px}
-  .daily b{color:var(--accent)}
+  .daily{margin-top:16px;background:var(--card);border:1.5px solid var(--accent);
+    border-radius:14px;padding:10px 16px;font-size:15px;box-shadow:var(--shadow)}
   .daily .tag{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;
     padding:1px 10px;font-size:12px;font-weight:700;margin-right:8px;vertical-align:1px}
-  section.place{margin-top:26px}
+  .daily b{color:var(--accent)}
+  h2.sec{font-size:18px;margin:28px 0 12px}
+  .overview{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media (max-width:720px){ .overview{grid-template-columns:repeat(2,1fr)} }
+  .ov{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:14px;box-shadow:var(--shadow)}
+  .ov .date{font-weight:700;font-size:15px}
+  .ov .wx{color:var(--muted);font-size:12.5px;margin:2px 0 10px}
+  .ov .prow{display:flex;align-items:baseline;gap:6px;font-size:14px;padding:5px 0;
+    border-top:1px dashed var(--line)}
+  .ov .prow:first-of-type{border-top:none}
+  .ov .pname{color:var(--muted);min-width:34px}
+  .ov .ptemp{font-weight:700;font-size:16px}
+  .ov .prain{margin-left:auto;color:var(--muted);font-size:12.5px;text-align:right}
+  .rainbar{height:4px;border-radius:2px;background:var(--line);margin:2px 0 4px;overflow:hidden}
+  .rainbar i{display:block;height:100%;background:var(--accent);border-radius:2px}
+  .lo{color:var(--cold)} .hi{color:var(--warm)}
+  .ridge{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    margin-top:12px;padding:10px 14px 6px;box-shadow:var(--shadow)}
+  .ridge .cap{font-size:12.5px;color:var(--muted)}
+  section.place{margin-top:30px}
   .place-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
   .place-head h3{margin:0;font-size:19px}
-  .place-head .meta{color:var(--muted);font-size:14px}
-  .place-head a{color:var(--accent);text-decoration:none;font-size:14px}
-  .days{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+  .place-head .meta{color:var(--muted);font-size:13.5px}
+  .place-head a{color:var(--accent);text-decoration:none;font-size:13.5px;margin-left:auto}
+  .days{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
   @media (max-width:720px){ .days{grid-template-columns:repeat(2,1fr)} }
-  .day{background:var(--card);border:1px solid var(--line);border-radius:12px;
-    padding:12px;cursor:pointer}
-  .day.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  .day{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:14px;cursor:pointer;box-shadow:var(--shadow)}
+  .day.sel{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent)}
   .day .date{font-weight:700;font-size:15px}
-  .day .wx{color:var(--muted);font-size:13px;margin:2px 0 8px}
-  .temp{font-size:20px;font-weight:700}
-  .row{font-size:13px;color:var(--muted);margin-top:4px}
+  .day .wx{color:var(--muted);font-size:12.5px;margin:2px 0 8px}
+  .temp{font-size:23px;font-weight:800;letter-spacing:-.01em}
+  .row{font-size:13px;color:var(--muted);margin-top:5px}
   .row b{color:var(--ink);font-weight:600}
-  .chart{background:var(--card);border:1px solid var(--line);border-radius:12px;
-    margin-top:10px;padding:12px 8px 4px}
+  .src{font-size:11.5px;color:var(--muted);margin-top:9px;padding-top:7px;
+    border-top:1px dashed var(--line)}
+  .chart{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    margin-top:12px;padding:12px 8px 4px;box-shadow:var(--shadow)}
   .chart .cap{font-size:13px;color:var(--muted);padding:0 8px 4px}
-  footer{margin-top:36px;font-size:13px;color:var(--muted)}
+  footer{margin-top:38px;font-size:12.5px;color:var(--muted);line-height:1.7}
   footer a{color:var(--accent);text-decoration:none}
   .err{color:#dc2626}
 </style>
@@ -75,7 +85,29 @@
 
   <h2 class="sec">四天總覽</h2>
   <div class="overview" id="overview"></div>
-  <div class="updated">奇萊南峰在天池山莊正北方約 1.7 公里、高 498 公尺，溫度約低 3°C；春陽山莊海拔約 1,220 公尺。</div>
+
+  <div class="ridge">
+    <svg viewBox="0 0 720 120" width="100%" role="img" aria-label="海拔剖面">
+      <defs>
+        <linearGradient id="rg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1d6fb8" stop-opacity=".28"/>
+          <stop offset="1" stop-color="#1d6fb8" stop-opacity=".03"/>
+        </linearGradient>
+      </defs>
+      <path d="M40,120 L40,86 L330,86 L470,34 L600,14 L680,14 L680,120 Z" fill="url(#rg)"/>
+      <path d="M40,86 L330,86 L470,34 L600,14 L680,14" fill="none" stroke="#1d6fb8" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="90" cy="86" r="4.5" fill="#1d6fb8"/>
+      <circle cx="470" cy="34" r="4.5" fill="#1d6fb8"/>
+      <circle cx="620" cy="14" r="4.5" fill="#c96a08"/>
+      <text x="90" y="72" font-size="13" font-weight="700" fill="currentColor" text-anchor="middle">春陽山莊</text>
+      <text x="90" y="106" font-size="11.5" fill="currentColor" opacity=".55" text-anchor="middle">約 1,220 m</text>
+      <text x="470" y="20" font-size="13" font-weight="700" fill="currentColor" text-anchor="middle">天池山莊</text>
+      <text x="470" y="56" font-size="11.5" fill="currentColor" opacity=".55" text-anchor="middle">2,860 m・基準點</text>
+      <text x="620" y="36" font-size="13" font-weight="700" fill="currentColor" text-anchor="middle">奇萊南峰</text>
+      <text x="620" y="52" font-size="11.5" fill="currentColor" opacity=".55" text-anchor="middle">3,358 m</text>
+    </svg>
+    <div class="cap">奇萊南峰在天池山莊正北方約 1.7 公里、高 498 公尺，溫度約低 3°C。</div>
+  </div>
 
   <div id="places"></div>
 
@@ -133,9 +165,11 @@ function renderOverview(all){
     let rows = "";
     PLACES.forEach((p,k)=>{
       const d = all[k].daily;
+      const rain = d.precipitation_probability_max[i];
       rows += '<div class="prow"><span class="pname">'+p.short+'</span>'
         + '<span class="ptemp"><span class="lo">'+r1(d.temperature_2m_min[i])+'°</span>–<span class="hi">'+r1(d.temperature_2m_max[i])+'°</span></span>'
-        + '<span class="prain">雨 '+r0(d.precipitation_probability_max[i])+'%</span></div>';
+        + '<span class="prain">雨 '+r0(rain)+'%</span></div>'
+        + '<div class="rainbar"><i style="width:'+(rain==null?0:rain)+'%"></i></div>';
     });
     const el = document.createElement("div");
     el.className = "ov";
@@ -168,7 +202,7 @@ function chartSVG(hours, temps){
     : "";
   return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" role="img">'
     + zero
-    + '<polyline points="'+pts+'" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>'
+    + '<polyline points="'+pts+'" fill="none" stroke="#1d6fb8" stroke-width="2.5" stroke-linejoin="round"/>'
     + labels + '</svg>';
 }
 
@@ -183,10 +217,10 @@ function renderPlace(p, data){
       + '<div class="wx">'+(WX[d.weather_code[i]]||"—")+'</div>'
       + '<div class="temp"><span class="lo">'+r1(d.temperature_2m_min[i])+'°</span> – <span class="hi">'+r1(d.temperature_2m_max[i])+'°C</span></div>'
       + '<div class="row">體感 <b>'+r1(d.apparent_temperature_min[i])+' – '+r1(d.apparent_temperature_max[i])+'°C</b></div>'
-      + '<div class="row">降雨機率 <b>'+r0(d.precipitation_probability_max[i])+'%</b>・雨量 <b>'+r1(d.precipitation_sum[i])+' mm</b></div>'
-      + '<div class="row">風速 <b>'+r0(d.wind_speed_10m_max[i])+' km/h</b>・陣風 <b>'+r0(d.wind_gusts_10m_max[i])+' km/h</b></div>'
+      + '<div class="row">降雨 <b>'+r0(d.precipitation_probability_max[i])+'%</b>・<b>'+r1(d.precipitation_sum[i])+' mm</b></div>'
+      + '<div class="row">風 <b>'+r0(d.wind_speed_10m_max[i])+'</b>・陣風 <b>'+r0(d.wind_gusts_10m_max[i])+' km/h</b></div>'
       + '<div class="row">日出 '+hm(d.sunrise[i])+'・日落 '+hm(d.sunset[i])+'</div>'
-      + '<div class="row">來源：ECMWF 模式</div>'
+      + '<div class="src">來源：ECMWF 模式</div>'
       + '</div>';
   });
   sec.innerHTML =
@@ -219,8 +253,8 @@ function renderPlace(p, data){
       const j = await r.json();
       const el = document.getElementById("daily");
       el.style.display = "";
-      el.innerHTML = "<span class='tag'>每日更新</span><b>" + j.date + "</b><br>"
-        + j.lines.map(s => s.replace(/</g,"&lt;")).join("<br>");
+      el.innerHTML = "<span class='tag'>每日更新</span><b>" + j.date + "</b>　"
+        + j.lines.map(s => s.replace(/</g,"&lt;")).join(" ");
     }
   }catch(e){}
   const now = new Date();
