@@ -71,7 +71,9 @@
   footer{margin-top:38px;font-size:12.5px;color:var(--muted);line-height:1.7}
   footer a{color:var(--accent);text-decoration:none}
   .err{color:#dc2626}
-  .refresh{margin-left:auto;background:var(--accent);color:#fff;border:none;cursor:pointer;
+  .refresh-wrap{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .refresh-wrap .updated{margin-top:0}
+  .refresh{background:var(--accent);color:#fff;border:none;cursor:pointer;
     border-radius:999px;padding:9px 20px;font-size:15px;font-weight:700;
     box-shadow:var(--shadow);font-family:inherit}
   .refresh:active{transform:scale(.97)}
@@ -83,9 +85,8 @@
   <header>
     <h1>奇萊南華天氣看板</h1>
     <span class="sub">12/21（一）– 12/24（四）<span id="countdown"></span></span>
-    <button class="refresh" id="refreshBtn" type="button">即時更新</button>
+    <span class="refresh-wrap"><span class="updated" id="updated">載入中…</span><button class="refresh" id="refreshBtn" type="button">按我即時更新</button></span>
   </header>
-  <div class="updated" id="updated">載入中…</div>
 
   <div class="daily" id="daily" style="display:none"></div>
 
@@ -282,9 +283,9 @@ async function loadAll(){
     document.getElementById("updated").textContent = "更新日期：" + t + "（台北時間）";
   }catch(e){
     document.getElementById("updated").innerHTML =
-      '<span class="err">天氣資料載入失敗，請按即時更新再試一次。</span>';
+      '<span class="err">天氣資料載入失敗，請按「按我即時更新」再試一次。</span>';
   }
-  btn.disabled = false; btn.textContent = "即時更新";
+  btn.disabled = false; btn.textContent = "按我即時更新";
 }
 document.getElementById("refreshBtn").addEventListener("click", loadAll);
 loadAll();
