@@ -35,9 +35,11 @@
   .ov .ptemp{font-weight:600}
   .ov .prain{color:var(--muted);font-size:13px;min-width:52px;text-align:right}
   .lo{color:var(--cold)} .hi{color:var(--warm)}
-  .daily{margin-top:14px;background:var(--card);border:1px solid var(--line);
-    border-radius:12px;padding:12px 16px;font-size:14px;color:var(--muted)}
-  .daily b{color:var(--ink)}
+  .daily{margin-top:14px;background:var(--card);border:1.5px solid var(--accent);
+    border-radius:12px;padding:12px 16px;font-size:15px}
+  .daily b{color:var(--accent)}
+  .daily .tag{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;
+    padding:1px 10px;font-size:12px;font-weight:700;margin-right:8px;vertical-align:1px}
   section.place{margin-top:26px}
   .place-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
   .place-head h3{margin:0;font-size:19px}
@@ -69,11 +71,11 @@
   </header>
   <div class="updated" id="updated">載入中…</div>
 
+  <div class="daily" id="daily" style="display:none"></div>
+
   <h2 class="sec">四天總覽</h2>
   <div class="overview" id="overview"></div>
   <div class="updated">奇萊南峰在天池山莊正北方約 1.7 公里、高 498 公尺，溫度約低 3°C；春陽山莊海拔約 1,220 公尺。</div>
-
-  <div class="daily" id="daily" style="display:none"></div>
 
   <div id="places"></div>
 
@@ -217,7 +219,7 @@ function renderPlace(p, data){
       const j = await r.json();
       const el = document.getElementById("daily");
       el.style.display = "";
-      el.innerHTML = "<b>每日更新（" + j.date + "）</b><br>"
+      el.innerHTML = "<span class='tag'>每日更新</span><b>" + j.date + "</b><br>"
         + j.lines.map(s => s.replace(/</g,"&lt;")).join("<br>");
     }
   }catch(e){}
