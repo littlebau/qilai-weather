@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>奇萊南華天氣看板</title>
+<style>
+  :root{
+    --bg:#f4f6f8; --card:#ffffff; --ink:#1c2733; --muted:#66788a;
+    --line:#dde5ec; --accent:#2563eb; --warm:#d97706; --cold:#0284c7;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0f161d; --card:#18222c; --ink:#e8eff5; --muted:#93a7b8;
+      --line:#273646; --accent:#60a5fa; --warm:#fbbf24; --cold:#38bdf8; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+    line-height:1.55}
+  .wrap{max-width:960px;margin:0 auto;padding:20px 16px 48px}
+  header h1{margin:0 0 4px;font-size:26px}
+  .sub{color:var(--muted);font-size:14px}
+  .updated{margin-top:10px;display:inline-block;background:var(--card);
+    border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:14px}
+  .note{margin:16px 0 0;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:12px 16px;font-size:14px;color:var(--muted)}
+  section.place{margin-top:28px}
+  .place-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
+  .place-head h2{margin:0;font-size:21px}
+  .place-head .meta{color:var(--muted);font-size:14px}
+  .place-head a{color:var(--accent);text-decoration:none;font-size:14px}
+  .days{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+  @media (max-width:720px){ .days{grid-template-columns:repeat(2,1fr)} }
+  .day{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:12px;cursor:pointer}
+  .day.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  .day .date{font-weight:700;font-size:15px}
+  .day .wx{color:var(--muted);font-size:13px;margin:2px 0 8px}
+  .temp{font-size:20px;font-weight:700}
+  .temp .lo{color:var(--cold)} .temp .hi{color:var(--warm)}
+  .row{font-size:13px;color:var(--muted);margin-top:4px}
+  .row b{color:var(--ink);font-weight:600}
+  .chart{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    margin-top:10px;padding:12px 8px 4px}
+  .chart .cap{font-size:13px;color:var(--muted);padding:0 8px 4px}
+  footer{margin-top:36px;font-size:13px;color:var(--muted)}
+  footer a{color:var(--accent);text-decoration:none}
+  .err{color:#dc2626}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>奇萊南華天氣看板</h1>
+    <div class="sub">2026 年 12 月 21 日（一）至 12 月 24 日（四）・四天三夜<span id="countdown"></span></div>
+    <div class="updated" id="updated">載入中…</div>
+  </header>
+
+  <div class="note">
+    位置與高度差：天池山莊海拔 2,860 公尺，是預報基準點。奇萊南峰（中央氣象署登山天氣頁的「奇萊主山南峰」就是這座山）海拔 3,358 公尺，在天池山莊正北方約 1.7 公里、高約 498 公尺，溫度約比天池山莊低 3°C。春陽山莊海拔約 1,220 公尺，在天池山莊西南方約 12.5 公里。
+  </div>
+
+  <div class="note" id="daily" style="display:none"></div>
+
+  <div id="places"></div>
+
+  <footer>
+    <p>資料來源：三地數字為 ECMWF 氣象模式（Windy 預設使用的同一個模型）依各海拔修正的定點預報，經 Open-Meteo 取得，開啟頁面時即時抓取。各地的 Windy 連結可點開以 Windy 為準核對。</p>
+    <p>權威交叉核對：<a href="https://www.cwa.gov.tw/V8/C/L/Mountain/Mountain.html?PID=D014" target="_blank" rel="noopener">中央氣象署登山天氣「奇萊主山南峰」</a>（一週預報，行程日接近時涵蓋）。</p>
+  </footer>
+</div>
+
+<script>
+const PLACES = [
+  {id:"chunyang", name:"春陽山莊", meta:"儷萊春陽山莊・出發前一晚・海拔約 1,220 公尺",
+   lat:24.028415, lon:121.157753, elev:1220,
+   windy:"https://www.windy.com/24.028/121.158?24.028,121.158,11"},
+  {id:"tianchi", name:"天池山莊", meta:"基準點・住宿山屋・海拔 2,860 公尺",
+   lat:24.0453194, lon:121.2796583, elev:2860,
+   windy:"https://www.windy.com/24.045/121.280?24.045,121.280,11"},
+  {id:"qilai", name:"奇萊南峰", meta:"奇萊主山南峰・山頂・海拔 3,358 公尺",
+   lat:24.061222, lon:121.279806, elev:3358,
+   windy:"https://www.windy.com/24.061/121.280?24.061,121.280,11"},
+];
+const DATES = ["2026-12-21","2026-12-22","2026-12-23","2026-12-24"];
+const WEEK = ["日","一","二","三","四","五","六"];
+const WX = {0:"晴",1:"晴時多雲",2:"多雲時晴",3:"陰",45:"霧",48:"霧淞",
+  51:"毛毛雨",53:"毛毛雨",55:"毛毛雨",56:"凍毛毛雨",57:"凍毛毛雨",
+  61:"小雨",63:"雨",65:"大雨",66:"凍雨",67:"凍雨",
+  71:"小雪",73:"雪",75:"大雪",77:"雪粒",
+  80:"陣雨",81:"陣雨",82:"大陣雨",85:"陣雪",86:"大陣雪",
+  95:"雷雨",96:"雷雨夾冰雹",99:"雷雨夾冰雹"};
+
+function fmtDate(d){
+  const dt = new Date(d + "T00:00:00+08:00");
+  return (dt.getMonth()+1) + "/" + dt.getDate() + "（" + WEEK[dt.getDay()] + "）";
+}
+function r1(v){ return v==null ? "—" : (Math.round(v*10)/10).toString(); }
+function r0(v){ return v==null ? "—" : Math.round(v).toString(); }
+function hm(s){ return s ? s.slice(11,16) : "—"; }
+
+async function fetchPlace(p){
+  const url = "https://api.open-meteo.com/v1/forecast"
+    + "?latitude=" + p.lat + "&longitude=" + p.lon + "&elevation=" + p.elev
+    + "&daily=temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,"
+    + "precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,sunrise,sunset,weather_code"
+    + "&hourly=temperature_2m"
+    + "&models=ecmwf_ifs025&timezone=Asia%2FTaipei"
+    + "&start_date=" + DATES[0] + "&end_date=" + DATES[DATES.length-1];
+  const res = await fetch(url);
+  if(!res.ok) throw new Error("HTTP " + res.status);
+  return res.json();
+}
+
+function chartSVG(hours, temps){
+  const w=720, h=150, padL=34, padR=10, padT=14, padB=22;
+  const vals = temps.filter(v=>v!=null);
+  if(!vals.length) return "";
+  let min = Math.min(...vals), max = Math.max(...vals);
+  if(max-min < 4){ const mid=(max+min)/2; min=mid-2; max=mid+2; }
+  const x = i => padL + (w-padL-padR) * i/(temps.length-1);
+  const y = v => padT + (h-padT-padB) * (1 - (v-min)/(max-min));
+  let pts = "", labels = "";
+  temps.forEach((v,i)=>{
+    if(v==null) return;
+    pts += x(i).toFixed(1) + "," + y(v).toFixed(1) + " ";
+    if(i % 3 === 0){
+      labels += '<text x="'+x(i)+'" y="'+(h-6)+'" font-size="11" fill="currentColor" opacity=".55" text-anchor="middle">'+hours[i]+'時</text>';
+      labels += '<text x="'+x(i)+'" y="'+(y(v)-6)+'" font-size="11" fill="currentColor" opacity=".8" text-anchor="middle">'+r1(v)+'°</text>';
+    }
+  });
+  const zero = (min < 0 && max > 0)
+    ? '<line x1="'+padL+'" x2="'+(w-padR)+'" y1="'+y(0)+'" y2="'+y(0)+'" stroke="currentColor" opacity=".25" stroke-dasharray="4 4"/>'
+      + '<text x="'+(padL-4)+'" y="'+(y(0)+4)+'" font-size="11" fill="currentColor" opacity=".55" text-anchor="end">0°</text>'
+    : "";
+  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" role="img">'
+    + zero
+    + '<polyline points="'+pts+'" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>'
+    + labels + '</svg>';
+}
+
+function renderPlace(p, data){
+  const d = data.daily, hourly = data.hourly;
+  const sec = document.createElement("section");
+  sec.className = "place";
+  let cards = "";
+  DATES.forEach((date,i)=>{
+    cards += '<div class="day'+(i===0?' sel':'')+'" data-i="'+i+'">'
+      + '<div class="date">'+fmtDate(date)+'</div>'
+      + '<div class="wx">'+(WX[d.weather_code[i]]||"—")+'</div>'
+      + '<div class="temp"><span class="lo">'+r1(d.temperature_2m_min[i])+'°</span> – <span class="hi">'+r1(d.temperature_2m_max[i])+'°C</span></div>'
+      + '<div class="row">體感 <b>'+r1(d.apparent_temperature_min[i])+' – '+r1(d.apparent_temperature_max[i])+'°C</b></div>'
+      + '<div class="row">降雨機率 <b>'+r0(d.precipitation_probability_max[i])+'%</b>・雨量 <b>'+r1(d.precipitation_sum[i])+' mm</b></div>'
+      + '<div class="row">風速 <b>'+r0(d.wind_speed_10m_max[i])+' km/h</b>・陣風 <b>'+r0(d.wind_gusts_10m_max[i])+' km/h</b></div>'
+      + '<div class="row">日出 '+hm(d.sunrise[i])+'・日落 '+hm(d.sunset[i])+'</div>'
+      + '</div>';
+  });
+  sec.innerHTML =
+    '<div class="place-head"><h2>'+p.name+'</h2><span class="meta">'+p.meta+'</span>'
+    + '<a href="'+p.windy+'" target="_blank" rel="noopener">Windy 定點預報 ↗</a></div>'
+    + '<div class="days">'+cards+'</div>'
+    + '<div class="chart"><div class="cap"></div><div class="svg"></div></div>';
+
+  const cap = sec.querySelector(".cap"), svgBox = sec.querySelector(".svg");
+  function showDay(i){
+    sec.querySelectorAll(".day").forEach((el,j)=>el.classList.toggle("sel", i===j));
+    const date = DATES[i], hours=[], temps=[];
+    hourly.time.forEach((t,k)=>{
+      if(t.startsWith(date)){ hours.push(parseInt(t.slice(11,13),10)); temps.push(hourly.temperature_2m[k]); }
+    });
+    cap.textContent = p.name + " " + fmtDate(date) + " 逐時溫度（°C）";
+    svgBox.innerHTML = chartSVG(hours, temps);
+  }
+  sec.querySelectorAll(".day").forEach(el=>{
+    el.addEventListener("click", ()=>showDay(parseInt(el.dataset.i,10)));
+  });
+  showDay(0);
+  return sec;
+}
+
+(async function(){
+  try{
+    const r = await fetch("data.json?t=" + Date.now());
+    if(r.ok){
+      const j = await r.json();
+      const el = document.getElementById("daily");
+      el.style.display = "";
+      el.innerHTML = "<b style='color:var(--ink)'>每日更新（" + j.date + "）</b><br>"
+        + j.lines.map(s => s.replace(/</g,"&lt;")).join("<br>");
+    }
+  }catch(e){}
+  const now = new Date();
+  const trip = new Date("2026-12-21T00:00:00+08:00");
+  const days = Math.ceil((trip - now) / 86400000);
+  document.getElementById("countdown").textContent =
+    days > 0 ? "・距離出發還有 " + days + " 天" : "";
+  const box = document.getElementById("places");
+  try{
+    const results = await Promise.all(PLACES.map(fetchPlace));
+    results.forEach((data,i)=> box.appendChild(renderPlace(PLACES[i], data)));
+    const t = new Date().toLocaleString("zh-TW",{timeZone:"Asia/Taipei",
+      year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false});
+    document.getElementById("updated").textContent = "更新日期：" + t + "（台北時間）";
+  }catch(e){
+    document.getElementById("updated").innerHTML =
+      '<span class="err">天氣資料載入失敗，請重新整理頁面。</span>';
+  }
+})();
+</script>
+</body>
+</html>
