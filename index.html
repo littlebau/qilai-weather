@@ -138,7 +138,7 @@ function renderOverview(all){
     const el = document.createElement("div");
     el.className = "ov";
     el.innerHTML = '<div class="date">'+fmtDate(date)+'</div>'
-      + '<div class="wx">天池：'+(WX[tianchi.weather_code[i]]||"—")+'</div>' + rows;
+      + '<div class="wx">天池：'+(WX[tianchi.weather_code[i]]||"—")+'・來源：ECMWF 模式</div>' + rows;
     box.appendChild(el);
   });
 }
@@ -184,6 +184,7 @@ function renderPlace(p, data){
       + '<div class="row">降雨機率 <b>'+r0(d.precipitation_probability_max[i])+'%</b>・雨量 <b>'+r1(d.precipitation_sum[i])+' mm</b></div>'
       + '<div class="row">風速 <b>'+r0(d.wind_speed_10m_max[i])+' km/h</b>・陣風 <b>'+r0(d.wind_gusts_10m_max[i])+' km/h</b></div>'
       + '<div class="row">日出 '+hm(d.sunrise[i])+'・日落 '+hm(d.sunset[i])+'</div>'
+      + '<div class="row">來源：ECMWF 模式</div>'
       + '</div>';
   });
   sec.innerHTML =
