@@ -18,15 +18,29 @@
     font-family:-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
     line-height:1.55}
   .wrap{max-width:960px;margin:0 auto;padding:20px 16px 48px}
-  header h1{margin:0 0 4px;font-size:26px}
+  header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+  header h1{margin:0;font-size:24px}
   .sub{color:var(--muted);font-size:14px}
-  .updated{margin-top:10px;display:inline-block;background:var(--card);
-    border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:14px}
-  .note{margin:16px 0 0;background:var(--card);border:1px solid var(--line);
+  .updated{color:var(--muted);font-size:13px;margin-top:4px}
+  h2.sec{font-size:18px;margin:26px 0 10px}
+  .overview{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media (max-width:720px){ .overview{grid-template-columns:repeat(2,1fr)} }
+  .ov{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .ov .date{font-weight:700;font-size:15px}
+  .ov .wx{color:var(--muted);font-size:13px;margin-bottom:8px}
+  .ov .prow{display:flex;justify-content:space-between;font-size:14px;padding:3px 0;
+    border-top:1px dashed var(--line)}
+  .ov .prow:first-of-type{border-top:none}
+  .ov .pname{color:var(--muted)}
+  .ov .ptemp{font-weight:600}
+  .ov .prain{color:var(--muted);font-size:13px;min-width:52px;text-align:right}
+  .lo{color:var(--cold)} .hi{color:var(--warm)}
+  .daily{margin-top:14px;background:var(--card);border:1px solid var(--line);
     border-radius:12px;padding:12px 16px;font-size:14px;color:var(--muted)}
-  section.place{margin-top:28px}
+  .daily b{color:var(--ink)}
+  section.place{margin-top:26px}
   .place-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
-  .place-head h2{margin:0;font-size:21px}
+  .place-head h3{margin:0;font-size:19px}
   .place-head .meta{color:var(--muted);font-size:14px}
   .place-head a{color:var(--accent);text-decoration:none;font-size:14px}
   .days{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
@@ -37,7 +51,6 @@
   .day .date{font-weight:700;font-size:15px}
   .day .wx{color:var(--muted);font-size:13px;margin:2px 0 8px}
   .temp{font-size:20px;font-weight:700}
-  .temp .lo{color:var(--cold)} .temp .hi{color:var(--warm)}
   .row{font-size:13px;color:var(--muted);margin-top:4px}
   .row b{color:var(--ink);font-weight:600}
   .chart{background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -52,33 +65,32 @@
 <div class="wrap">
   <header>
     <h1>奇萊南華天氣看板</h1>
-    <div class="sub">2026 年 12 月 21 日（一）至 12 月 24 日（四）・四天三夜<span id="countdown"></span></div>
-    <div class="updated" id="updated">載入中…</div>
+    <span class="sub">12/21（一）– 12/24（四）<span id="countdown"></span></span>
   </header>
+  <div class="updated" id="updated">載入中…</div>
 
-  <div class="note">
-    位置與高度差：天池山莊海拔 2,860 公尺，是預報基準點。奇萊南峰（中央氣象署登山天氣頁的「奇萊主山南峰」就是這座山）海拔 3,358 公尺，在天池山莊正北方約 1.7 公里、高約 498 公尺，溫度約比天池山莊低 3°C。春陽山莊海拔約 1,220 公尺，在天池山莊西南方約 12.5 公里。
-  </div>
+  <h2 class="sec">四天總覽</h2>
+  <div class="overview" id="overview"></div>
+  <div class="updated">奇萊南峰在天池山莊正北方約 1.7 公里、高 498 公尺，溫度約低 3°C；春陽山莊海拔約 1,220 公尺。</div>
 
-  <div class="note" id="daily" style="display:none"></div>
+  <div class="daily" id="daily" style="display:none"></div>
 
   <div id="places"></div>
 
   <footer>
-    <p>資料來源：三地數字為 ECMWF 氣象模式（Windy 預設使用的同一個模型）依各海拔修正的定點預報，經 Open-Meteo 取得，開啟頁面時即時抓取。各地的 Windy 連結可點開以 Windy 為準核對。</p>
-    <p>權威交叉核對：<a href="https://www.cwa.gov.tw/V8/C/L/Mountain/Mountain.html?PID=D014" target="_blank" rel="noopener">中央氣象署登山天氣「奇萊主山南峰」</a>（一週預報，行程日接近時涵蓋）。</p>
+    來源：ECMWF 模式（Windy 預設同模型）依海拔修正的定點預報，開啟頁面即時抓取；各點 Windy 連結可核對。權威交叉核對：<a href="https://www.cwa.gov.tw/V8/C/L/Mountain/Mountain.html?PID=D014" target="_blank" rel="noopener">中央氣象署「奇萊主山南峰」登山天氣</a>。
   </footer>
 </div>
 
 <script>
 const PLACES = [
-  {id:"chunyang", name:"春陽山莊", meta:"儷萊春陽山莊・出發前一晚・海拔約 1,220 公尺",
+  {id:"chunyang", name:"春陽山莊", short:"春陽", meta:"儷萊春陽山莊・出發前一晚・海拔約 1,220 公尺",
    lat:24.028415, lon:121.157753, elev:1220,
    windy:"https://www.windy.com/24.028/121.158?24.028,121.158,11"},
-  {id:"tianchi", name:"天池山莊", meta:"基準點・住宿山屋・海拔 2,860 公尺",
+  {id:"tianchi", name:"天池山莊", short:"天池", meta:"基準點・住宿山屋・海拔 2,860 公尺",
    lat:24.0453194, lon:121.2796583, elev:2860,
    windy:"https://www.windy.com/24.045/121.280?24.045,121.280,11"},
-  {id:"qilai", name:"奇萊南峰", meta:"奇萊主山南峰・山頂・海拔 3,358 公尺",
+  {id:"qilai", name:"奇萊南峰", short:"南峰", meta:"奇萊主山南峰・山頂・海拔 3,358 公尺",
    lat:24.061222, lon:121.279806, elev:3358,
    windy:"https://www.windy.com/24.061/121.280?24.061,121.280,11"},
 ];
@@ -110,6 +122,25 @@ async function fetchPlace(p){
   const res = await fetch(url);
   if(!res.ok) throw new Error("HTTP " + res.status);
   return res.json();
+}
+
+function renderOverview(all){
+  const box = document.getElementById("overview");
+  DATES.forEach((date,i)=>{
+    const tianchi = all[1].daily;
+    let rows = "";
+    PLACES.forEach((p,k)=>{
+      const d = all[k].daily;
+      rows += '<div class="prow"><span class="pname">'+p.short+'</span>'
+        + '<span class="ptemp"><span class="lo">'+r1(d.temperature_2m_min[i])+'°</span>–<span class="hi">'+r1(d.temperature_2m_max[i])+'°</span></span>'
+        + '<span class="prain">雨 '+r0(d.precipitation_probability_max[i])+'%</span></div>';
+    });
+    const el = document.createElement("div");
+    el.className = "ov";
+    el.innerHTML = '<div class="date">'+fmtDate(date)+'</div>'
+      + '<div class="wx">天池：'+(WX[tianchi.weather_code[i]]||"—")+'</div>' + rows;
+    box.appendChild(el);
+  });
 }
 
 function chartSVG(hours, temps){
@@ -156,7 +187,7 @@ function renderPlace(p, data){
       + '</div>';
   });
   sec.innerHTML =
-    '<div class="place-head"><h2>'+p.name+'</h2><span class="meta">'+p.meta+'</span>'
+    '<div class="place-head"><h3>'+p.name+'</h3><span class="meta">'+p.meta+'</span>'
     + '<a href="'+p.windy+'" target="_blank" rel="noopener">Windy 定點預報 ↗</a></div>'
     + '<div class="days">'+cards+'</div>'
     + '<div class="chart"><div class="cap"></div><div class="svg"></div></div>';
@@ -185,7 +216,7 @@ function renderPlace(p, data){
       const j = await r.json();
       const el = document.getElementById("daily");
       el.style.display = "";
-      el.innerHTML = "<b style='color:var(--ink)'>每日更新（" + j.date + "）</b><br>"
+      el.innerHTML = "<b>每日更新（" + j.date + "）</b><br>"
         + j.lines.map(s => s.replace(/</g,"&lt;")).join("<br>");
     }
   }catch(e){}
@@ -197,6 +228,7 @@ function renderPlace(p, data){
   const box = document.getElementById("places");
   try{
     const results = await Promise.all(PLACES.map(fetchPlace));
+    renderOverview(results);
     results.forEach((data,i)=> box.appendChild(renderPlace(PLACES[i], data)));
     const t = new Date().toLocaleString("zh-TW",{timeZone:"Asia/Taipei",
       year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false});
