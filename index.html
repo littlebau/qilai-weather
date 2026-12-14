@@ -97,6 +97,15 @@
     font-size:12.5px;color:var(--muted);line-height:1.75}
   footer a{color:var(--accent);text-decoration:none;font-weight:600}
   footer a:hover{text-decoration:underline}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 6px}
+  .tab{border:1.5px solid var(--ink);background:transparent;color:var(--ink);
+    border-radius:999px;padding:9px 20px;font-size:15px;font-weight:700;
+    cursor:pointer;font-family:inherit;transition:transform .15s ease}
+  .tab:hover{transform:translateY(-2px)}
+  .tab.on{background:var(--ink);color:var(--bg)}
+  .ver-note{color:var(--muted);font-size:13.5px;margin:8px 0 14px}
+  .big{font-size:21px;font-weight:800;line-height:1.5}
+  .none{color:var(--muted);font-size:14px;padding:18px 0}
   .err{color:#dc2626}
   @media (prefers-reduced-motion: reduce){
     header{animation:none}
@@ -131,14 +140,19 @@
     <div class="cap">奇萊南峰在天池山莊正北方約 1.7 公里、高 498 公尺，溫度約低 3°C。</div>
   </div>
 
-  <h2 class="sec">四天總覽</h2>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-ver="windy" type="button">Windy 版</button>
+    <button class="tab" data-ver="cwa" type="button">中央氣象署版</button>
+    <button class="tab" data-ver="ecmwf" type="button">ECMWF 版</button>
+  </div>
+  <div class="ver-note" id="verNote"></div>
   <div class="overview" id="overview"></div>
 
 
   <div id="places"></div>
 
   <footer>
-    來源：以 Windy 定點預報（預設 Meteoblue AI）為主、中央氣象署為輔助，每天早上同步更新，總覽卡上逐日標示；三地溫度列為 ECMWF 模式依海拔修正、開啟頁面即時抓取；信心度為 Meteoblue 可預測性指標。權威交叉核對：<a href="https://www.cwa.gov.tw/V8/C/L/Mountain/Mountain.html?PID=D014" target="_blank" rel="noopener">中央氣象署「奇萊主山南峰」登山天氣</a>。
+    三種版本各用一個來源：Windy 版是 Windy 天池定點預報（預設 Meteoblue AI）、中央氣象署版是氣象署「奇萊主山南峰」登山天氣，兩者每天早上同步更新；ECMWF 版是 ECMWF 模式依海拔修正、開啟頁面即時抓取。信心度為 Meteoblue 可預測性指標，放在 Windy 版。中央氣象署登山天氣頁：<a href="https://www.cwa.gov.tw/V8/C/L/Mountain/Mountain.html?PID=D014" target="_blank" rel="noopener">中央氣象署「奇萊主山南峰」登山天氣</a>。
   </footer>
 </div>
 
@@ -154,6 +168,12 @@ const PLACES = [
    lat:24.061222, lon:121.279806, elev:3358,
    windy:"https://www.windy.com/24.061/121.280?24.061,121.280,11"},
 ];
+let VERSION = "windy";
+const VER_NOTES = {
+  windy: "Windy 天池山莊定點預報（預設 Meteoblue AI），每天早上同步更新。Windy 免費版約涵蓋未來 7 天，未涵蓋的日期顯示「尚未涵蓋」。",
+  cwa: "中央氣象署登山天氣「奇萊主山南峰」（奇萊南峰，海拔 3,358 公尺，在天池山莊正北方約 1.7 公里、高 498 公尺，溫度約低 3°C），每天早上同步更新。一週預報未涵蓋的日期顯示「尚未涵蓋」。",
+  ecmwf: "ECMWF 模式依海拔修正的定點預報，開啟頁面即時抓取，三地四天都有數字。"
+};
 const DATES = ["2026-12-21","2026-12-22","2026-12-23","2026-12-24"];
 const WEEK = ["日","一","二","三","四","五","六"];
 const WX = {0:"晴",1:"晴時多雲",2:"多雲時晴",3:"陰",45:"霧",48:"霧淞",
@@ -184,15 +204,6 @@ async function fetchPlace(p){
   return res.json();
 }
 
-function auxLines(daily, i){
-  if(!daily) return "";
-  let out = "";
-  const w = daily.windy && daily.windy[DATES[i]];
-  const c = daily.cwa && daily.cwa[DATES[i]];
-  if(w) out += '<div class="aux"><span class="tag2 windy-tag">Windy 為主</span>' + w + '</div>';
-  if(c) out += '<div class="aux"><span class="tag2 cwa-tag">氣象署輔助</span>' + c + '</div>';
-  return out;
-}
 function confidence(daily, i){
   const c = daily && daily.confidence && daily.confidence[DATES[i]];
   if(c == null) return "";
@@ -201,22 +212,47 @@ function confidence(daily, i){
 
 function renderOverview(all, daily){
   const box = document.getElementById("overview");
+  box.innerHTML = "";
+  document.getElementById("verNote").textContent = VER_NOTES[VERSION];
   DATES.forEach((date,i)=>{
-    const tianchi = all[1].daily;
-    let rows = "";
-    PLACES.forEach((p,k)=>{
-      const d = all[k].daily;
-      const rain = d.precipitation_probability_max[i];
-      rows += '<div class="prow"><span class="pname">'+p.short+'</span>'
-        + '<span class="ptemp"><span class="lo">'+r1(d.temperature_2m_min[i])+'°</span>–<span class="hi">'+r1(d.temperature_2m_max[i])+'°</span></span>'
-        + '<span class="prain">雨 '+r0(rain)+'%</span></div>'
-        + '<div class="rainbar"><i style="width:'+(rain==null?0:rain)+'%"></i></div>';
-    });
     const el = document.createElement("div");
     el.className = "ov";
-    el.innerHTML = '<div class="date">'+fmtDate(date)+'</div>'
-      + '<div class="wx">天池：'+(WX[tianchi.weather_code[i]]||"—")+'・來源：ECMWF 模式</div>' + rows
-      + auxLines(daily, i) + confidence(daily, i);
+    if(VERSION === "windy"){
+      const w = daily && daily.windy && daily.windy[date];
+      el.innerHTML = '<div class="date">'+fmtDate(date)+'</div>'
+        + (w
+          ? '<div class="wx">天池山莊・來源：Windy（Meteoblue AI）</div>'
+            + '<div class="big">'+w.temps+'</div>'
+            + '<div class="row">'+w.wx+'</div>'
+            + '<div class="row">雨量 <b>'+w.rain+'</b></div>'
+            + '<div class="row">陣風最大 <b>'+w.gust+'</b></div>'
+          : '<div class="wx">天池山莊・來源：Windy（Meteoblue AI）</div>'
+            + '<div class="none">Windy 尚未涵蓋這一天</div>')
+        + confidence(daily, i);
+    } else if(VERSION === "cwa"){
+      const c = daily && daily.cwa && daily.cwa[date];
+      el.innerHTML = '<div class="date">'+fmtDate(date)+'</div>'
+        + (c
+          ? '<div class="wx">奇萊主山南峰・來源：中央氣象署</div>'
+            + '<div class="big">白天 '+c.day+'</div>'
+            + '<div class="big">晚上 '+c.night+'</div>'
+            + '<div class="row">降雨機率 <b>'+c.rain+'</b>・風力 <b>'+c.wind+'</b></div>'
+          : '<div class="wx">奇萊主山南峰・來源：中央氣象署</div>'
+            + '<div class="none">中央氣象署尚未涵蓋這一天</div>');
+    } else {
+      const tianchi = all[1].daily;
+      let rows = "";
+      PLACES.forEach((p,k)=>{
+        const d = all[k].daily;
+        const rain = d.precipitation_probability_max[i];
+        rows += '<div class="prow"><span class="pname">'+p.short+'</span>'
+          + '<span class="ptemp"><span class="lo">'+r1(d.temperature_2m_min[i])+'°</span>–<span class="hi">'+r1(d.temperature_2m_max[i])+'°</span></span>'
+          + '<span class="prain">雨 '+r0(rain)+'%</span></div>'
+          + '<div class="rainbar"><i style="width:'+(rain==null?0:rain)+'%"></i></div>';
+      });
+      el.innerHTML = '<div class="date">'+fmtDate(date)+'</div>'
+        + '<div class="wx">天池：'+(WX[tianchi.weather_code[i]]||"—")+'・來源：ECMWF 模式</div>' + rows;
+    }
     box.appendChild(el);
   });
 }
@@ -249,6 +285,7 @@ function renderPlace(p, data){
   return sec;
 }
 
+let LAST = null;
 async function loadAll(){
   const btn = document.getElementById("refreshBtn");
   btn.disabled = true; btn.textContent = "更新中…";
@@ -274,6 +311,7 @@ async function loadAll(){
   const box = document.getElementById("places");
   try{
     const results = await Promise.all(PLACES.map(fetchPlace));
+    LAST = {results: results, daily: daily};
     renderOverview(results, daily);
     results.forEach((data,i)=> box.appendChild(renderPlace(PLACES[i], data)));
     const t = new Date().toLocaleString("zh-TW",{timeZone:"Asia/Taipei",
@@ -286,6 +324,14 @@ async function loadAll(){
   btn.disabled = false; btn.textContent = "按我即時更新";
 }
 document.getElementById("refreshBtn").addEventListener("click", loadAll);
+document.querySelectorAll("#tabs .tab").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll("#tabs .tab").forEach(b=>b.classList.remove("on"));
+    btn.classList.add("on");
+    VERSION = btn.dataset.ver;
+    if(LAST) renderOverview(LAST.results, LAST.daily);
+  });
+});
 loadAll();
 </script>
 </body>
