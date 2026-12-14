@@ -73,8 +73,6 @@
   }
   .src{font-size:11.5px;color:var(--muted);margin-top:9px;padding-top:7px;
     border-top:1px dashed var(--line)}
-  .chart{background:var(--card);border:1px solid var(--line);border-radius:16px;
-    margin-top:12px;padding:12px 8px 4px;box-shadow:var(--shadow)}
   .chart .cap{font-size:13px;color:var(--muted);padding:0 8px 4px}
   footer{margin-top:38px;font-size:12.5px;color:var(--muted);line-height:1.7}
   footer a{color:var(--accent);text-decoration:none}
@@ -203,44 +201,6 @@ function renderOverview(all, daily){
 }
 
 
-function chartSVG(times, temps){
-  const w=720, h=170, padL=36, padR=12, padT=22, padB=30;
-  const vals = temps.filter(v=>v!=null);
-  if(!vals.length) return "";
-  let min = Math.min(...vals), max = Math.max(...vals);
-  if(max-min < 4){ const mid=(max+min)/2; min=mid-2; max=mid+2; }
-  const n = temps.length;
-  const x = i => padL + (w-padL-padR) * i/(n-1);
-  const y = v => padT + (h-padT-padB) * (1 - (v-min)/(max-min));
-  let out = "";
-  // night shading 18:00-06:00 and day separators + labels
-  times.forEach((t,i)=>{
-    const hr = parseInt(t.slice(11,13),10);
-    if(hr >= 18 || hr < 6){
-      out += '<rect x="'+x(i)+'" y="'+padT+'" width="'+((w-padL-padR)/(n-1)+1)+'" height="'+(h-padT-padB)+'" fill="currentColor" opacity=".05"/>';
-    }
-    if(hr === 0){
-      out += '<line x1="'+x(i)+'" x2="'+x(i)+'" y1="'+padT+'" y2="'+(h-padB)+'" stroke="currentColor" opacity=".18"/>'
-        + '<text x="'+(x(i)+12)+'" y="'+(h-10)+'" font-size="12" font-weight="700" fill="currentColor" opacity=".75">'+fmtDate(t.slice(0,10))+'</text>';
-    }
-    if(hr === 12){
-      out += '<text x="'+x(i)+'" y="'+(h-10)+'" font-size="10.5" fill="currentColor" opacity=".45" text-anchor="middle">12時</text>';
-    }
-  });
-  if(min < 0 && max > 0){
-    out += '<line x1="'+padL+'" x2="'+(w-padR)+'" y1="'+y(0)+'" y2="'+y(0)+'" stroke="#0277b6" opacity=".5" stroke-dasharray="4 4"/>'
-      + '<text x="'+(padL-4)+'" y="'+(y(0)+4)+'" font-size="11" fill="currentColor" opacity=".55" text-anchor="end">0°</text>';
-  }
-  let pts = "";
-  temps.forEach((v,i)=>{ if(v!=null) pts += x(i).toFixed(1)+","+y(v).toFixed(1)+" "; });
-  out += '<polyline points="'+pts+'" fill="none" stroke="#1d6fb8" stroke-width="2.5" stroke-linejoin="round"/>';
-  const iMin = temps.indexOf(Math.min(...vals)), iMax = temps.indexOf(Math.max(...vals));
-  out += '<circle cx="'+x(iMin)+'" cy="'+y(temps[iMin])+'" r="4" fill="#0277b6"/>'
-    + '<text x="'+x(iMin)+'" y="'+(y(temps[iMin])+16)+'" font-size="12" font-weight="700" fill="#0277b6" text-anchor="middle">'+r1(temps[iMin])+'°</text>'
-    + '<circle cx="'+x(iMax)+'" cy="'+y(temps[iMax])+'" r="4" fill="#c96a08"/>'
-    + '<text x="'+x(iMax)+'" y="'+(y(temps[iMax])-8)+'" font-size="12" font-weight="700" fill="#c96a08" text-anchor="middle">'+r1(temps[iMax])+'°</text>';
-  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" role="img">' + out + '</svg>';
-}
 
 function renderPlace(p, data){
   const d = data.daily, hourly = data.hourly;
@@ -265,9 +225,6 @@ function renderPlace(p, data){
     + '<div class="days">'+cards+'</div>'
     + '<div class="chart"><div class="cap"></div><div class="svg"></div></div>';
 
-  const cap = sec.querySelector(".cap"), svgBox = sec.querySelector(".svg");
-  cap.textContent = p.name + " 四天逐時溫度（°C，灰色為夜晚 18–06 時）";
-  svgBox.innerHTML = chartSVG(hourly.time, hourly.temperature_2m);
   return sec;
 }
 
