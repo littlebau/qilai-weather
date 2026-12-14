@@ -63,6 +63,9 @@
   .temp{font-size:23px;font-weight:800;letter-spacing:-.01em}
   .row{font-size:13px;color:var(--muted);margin-top:5px}
   .row b{color:var(--ink);font-weight:600}
+  .conf{font-size:12.5px;color:var(--muted);margin-top:9px;padding-top:8px;
+    border-top:1px dashed var(--line)}
+  .conf b{color:var(--ink)}
   .src{font-size:11.5px;color:var(--muted);margin-top:9px;padding-top:7px;
     border-top:1px dashed var(--line)}
   .chart{background:var(--card);border:1px solid var(--line);border-radius:16px;
@@ -120,7 +123,7 @@
   <div id="places"></div>
 
   <footer>
-    來源：ECMWF 模式依海拔修正的定點預報，開啟頁面即時抓取；各點 Windy 連結（定點預報預設 Meteoblue AI）可核對。權威交叉核對：<a href="https://www.cwa.gov.tw/V8/C/L/Mountain/Mountain.html?PID=D014" target="_blank" rel="noopener">中央氣象署「奇萊主山南峰」登山天氣</a>。
+    來源：ECMWF 模式依海拔修正的定點預報，開啟頁面即時抓取；信心度由 ECMWF 系集 50 個版本的高溫分散程度計算（範圍越窄信心越高）；各點 Windy 連結（定點預報預設 Meteoblue AI）可核對。權威交叉核對：<a href="https://www.cwa.gov.tw/V8/C/L/Mountain/Mountain.html?PID=D014" target="_blank" rel="noopener">中央氣象署「奇萊主山南峰」登山天氣</a>。
   </footer>
 </div>
 
@@ -166,7 +169,33 @@ async function fetchPlace(p){
   return res.json();
 }
 
-function renderOverview(all){
+async function fetchEnsemble(){
+  const p = PLACES[1]; // 天池山莊基準點
+  const url = "https://ensemble-api.open-meteo.com/v1/ensemble"
+    + "?latitude=" + p.lat + "&longitude=" + p.lon + "&elevation=" + p.elev
+    + "&daily=temperature_2m_max&models=ecmwf_ifs025&timezone=Asia%2FTaipei"
+    + "&start_date=" + DATES[0] + "&end_date=" + DATES[DATES.length-1];
+  const res = await fetch(url);
+  if(!res.ok) throw new Error("HTTP " + res.status);
+  return res.json();
+}
+function pct(sorted, q){
+  return sorted[Math.min(sorted.length-1, Math.floor(sorted.length*q))];
+}
+function confidence(ens, i){
+  if(!ens) return "";
+  const d = ens.daily;
+  const vals = Object.keys(d)
+    .filter(k => k.startsWith("temperature_2m_max_member"))
+    .map(k => d[k][i]).filter(v => v != null).sort((a,b)=>a-b);
+  if(vals.length < 10) return "";
+  const lo = pct(vals, 0.1), hi = pct(vals, 0.9), width = hi - lo;
+  const level = width <= 2.5 ? "高" : (width <= 4.5 ? "中" : "低");
+  return '<div class="conf">信心 <b>' + level + '</b>・天池高溫可能範圍 '
+    + r0(lo) + '–' + r0(hi) + '°C</div>';
+}
+
+function renderOverview(all, ens){
   const box = document.getElementById("overview");
   DATES.forEach((date,i)=>{
     const tianchi = all[1].daily;
@@ -182,7 +211,8 @@ function renderOverview(all){
     const el = document.createElement("div");
     el.className = "ov";
     el.innerHTML = '<div class="date">'+fmtDate(date)+'</div>'
-      + '<div class="wx">天池：'+(WX[tianchi.weather_code[i]]||"—")+'・來源：ECMWF 模式</div>' + rows;
+      + '<div class="wx">天池：'+(WX[tianchi.weather_code[i]]||"—")+'・來源：ECMWF 模式</div>' + rows
+      + confidence(ens, i);
     box.appendChild(el);
   });
 }
@@ -277,7 +307,9 @@ async function loadAll(){
   const box = document.getElementById("places");
   try{
     const results = await Promise.all(PLACES.map(fetchPlace));
-    renderOverview(results);
+    let ens = null;
+    try{ ens = await fetchEnsemble(); }catch(e){}
+    renderOverview(results, ens);
     results.forEach((data,i)=> box.appendChild(renderPlace(PLACES[i], data)));
     const t = new Date().toLocaleString("zh-TW",{timeZone:"Asia/Taipei",
       year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false});
