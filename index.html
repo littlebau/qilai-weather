@@ -6,84 +6,95 @@
 <title>奇萊南華天氣看板</title>
 <style>
   :root{
-    --bg:#edf1f4; --card:#ffffff; --ink:#16232e; --muted:#68798a;
-    --line:#dbe4ec; --accent:#1d6fb8; --warm:#c96a08; --cold:#0277b6;
-    --shadow:0 1px 2px rgba(22,35,46,.05),0 8px 24px rgba(22,35,46,.06);
+    --bg:#f4f1ea; --card:#fffdf8; --ink:#1a242e; --muted:#6b7680;
+    --line:#ddd6c8; --accent:#17517e; --warm:#b25a06; --cold:#0277b6;
+    --shadow:0 1px 2px rgba(26,36,46,.05),0 10px 28px rgba(26,36,46,.07);
   }
   @media (prefers-color-scheme: dark){
-    :root{ --bg:#0c131a; --card:#141f29; --ink:#e9f1f7; --muted:#8fa5b6;
-      --line:#233342; --accent:#5aa9e6; --warm:#f0a845; --cold:#4fc3f7;
-      --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35); }
+    :root{ --bg:#10161c; --card:#17202a; --ink:#eef3f7; --muted:#93a3b1;
+      --line:#283645; --accent:#6db3e8; --warm:#f0a845; --cold:#4fc3f7;
+      --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.4); }
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);
     font-family:-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
     line-height:1.55;font-variant-numeric:tabular-nums}
-  .wrap{max-width:960px;margin:0 auto;padding:24px 16px 48px}
-  header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
-  header h1{margin:0;font-size:25px;letter-spacing:.02em}
-  .sub{color:var(--muted);font-size:14px}
-  .updated{color:var(--muted);font-size:13px;margin-top:4px}
-  .daily{margin-top:16px;background:var(--card);border:1.5px solid var(--accent);
-    border-radius:14px;padding:10px 16px;font-size:15px;box-shadow:var(--shadow)}
-  .daily .tag{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;
-    padding:1px 10px;font-size:12px;font-weight:700;margin-right:8px;vertical-align:1px}
+  .wrap{max-width:1000px;margin:0 auto;padding:40px 20px 56px}
+  @keyframes enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  header{animation:enter .7s ease-out both;border-bottom:3px double var(--ink);
+    padding-bottom:20px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 18px}
+  header h1{margin:0;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
+    font-size:clamp(34px,6vw,52px);font-weight:800;letter-spacing:.04em;line-height:1.15}
+  .sub{color:var(--muted);font-size:15px;padding-bottom:8px}
+  .updated{color:var(--muted);font-size:13px}
+  .refresh-wrap{margin-left:auto;display:flex;align-items:center;gap:12px;padding-bottom:6px}
+  .refresh{background:var(--ink);color:var(--bg);border:none;cursor:pointer;
+    border-radius:999px;padding:11px 24px;font-size:15px;font-weight:700;
+    font-family:inherit;transition:transform .15s ease,box-shadow .15s ease}
+  .refresh:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+  .refresh:active{transform:translateY(0)}
+  .refresh[disabled]{opacity:.5;cursor:default;transform:none}
+  .daily{margin-top:22px;background:var(--card);border:1px solid var(--line);
+    border-left:5px solid var(--accent);border-radius:8px;
+    padding:13px 18px;font-size:15.5px;box-shadow:var(--shadow)}
+  .daily .tag{display:inline-block;background:var(--accent);color:#fff;border-radius:4px;
+    padding:2px 10px;font-size:12px;font-weight:700;letter-spacing:.08em;
+    margin-right:10px;vertical-align:1px}
   .daily b{color:var(--accent)}
-  h2.sec{font-size:18px;margin:28px 0 12px}
-  .overview{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  h2.sec{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
+    font-size:26px;font-weight:800;letter-spacing:.03em;margin:40px 0 16px;
+    padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .overview{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
   @media (max-width:720px){ .overview{grid-template-columns:repeat(2,1fr)} }
-  .ov{background:var(--card);border:1px solid var(--line);border-radius:16px;
-    padding:14px;box-shadow:var(--shadow)}
-  .ov .date{font-weight:700;font-size:15px}
-  .ov .wx{color:var(--muted);font-size:12.5px;margin:2px 0 10px}
-  .ov .prow{display:flex;align-items:baseline;gap:6px;font-size:14px;padding:5px 0;
-    border-top:1px dashed var(--line)}
-  .ov .prow:first-of-type{border-top:none}
+  .ov,.day{background:var(--card);border:1px solid var(--line);border-radius:8px;
+    padding:16px;box-shadow:var(--shadow);transition:transform .15s ease}
+  .ov:hover,.day:hover{transform:translateY(-2px)}
+  .ov .date,.day .date{font-weight:800;font-size:16px;letter-spacing:.02em}
+  .ov .wx,.day .wx{color:var(--muted);font-size:12.5px;margin:3px 0 10px}
+  .ov .prow{display:flex;align-items:baseline;gap:6px;font-size:14px;padding:6px 0;
+    border-top:1px solid var(--line)}
   .ov .pname{color:var(--muted);min-width:34px}
-  .ov .ptemp{font-weight:700;font-size:16px}
+  .ov .ptemp{font-weight:800;font-size:17px}
   .ov .prain{margin-left:auto;color:var(--muted);font-size:12.5px;text-align:right}
-  .rainbar{height:4px;border-radius:2px;background:var(--line);margin:2px 0 4px;overflow:hidden}
-  .rainbar i{display:block;height:100%;background:var(--accent);border-radius:2px}
+  .rainbar{height:4px;border-radius:2px;background:var(--line);margin:2px 0 5px;overflow:hidden}
+  .rainbar i{display:block;height:100%;background:var(--accent)}
   .lo{color:var(--cold)} .hi{color:var(--warm)}
-  .ridge{background:var(--card);border:1px solid var(--line);border-radius:16px;
-    margin-top:12px;padding:10px 14px 6px;box-shadow:var(--shadow)}
+  .ridge{background:var(--card);border:1px solid var(--line);border-radius:8px;
+    margin-top:22px;padding:14px 18px 10px;box-shadow:var(--shadow)}
   .ridge .cap{font-size:12.5px;color:var(--muted)}
-  section.place{margin-top:30px}
-  .place-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
-  .place-head h3{margin:0;font-size:19px}
+  section.place{margin-top:40px}
+  .place-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;
+    padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .place-head h3{margin:0;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
+    font-size:24px;font-weight:800;letter-spacing:.03em}
   .place-head .meta{color:var(--muted);font-size:13.5px}
-  .place-head a{color:var(--accent);text-decoration:none;font-size:13.5px;margin-left:auto}
-  .days{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+  .place-head a{color:var(--accent);text-decoration:none;font-size:13.5px;
+    font-weight:600;margin-left:auto;border-bottom:1px solid transparent}
+  .place-head a:hover{border-bottom-color:var(--accent)}
+  .days{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
   @media (max-width:720px){ .days{grid-template-columns:repeat(2,1fr)} }
-  .day{background:var(--card);border:1px solid var(--line);border-radius:16px;
-    padding:14px;cursor:pointer;box-shadow:var(--shadow)}
-  .day.sel{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent)}
-  .day .date{font-weight:700;font-size:15px}
-  .day .wx{color:var(--muted);font-size:12.5px;margin:2px 0 8px}
-  .temp{font-size:23px;font-weight:800;letter-spacing:-.01em}
-  .row{font-size:13px;color:var(--muted);margin-top:5px}
+  .temp{font-size:26px;font-weight:800;letter-spacing:-.01em}
+  .row{font-size:13px;color:var(--muted);margin-top:6px}
   .row b{color:var(--ink);font-weight:600}
-  .conf{margin-top:11px;padding:9px 12px;border-radius:12px;background:#f3eafd;
+  .conf{margin-top:12px;padding:10px 12px;border-radius:8px;background:#f3eafd;
     border:1.5px solid #7c3aed;color:#5b21b6;font-size:13.5px;font-weight:600;
     display:flex;align-items:center;gap:8px}
-  .conf b{font-size:24px;font-weight:800;color:#7c3aed;line-height:1;margin-left:auto}
+  .conf b{font-size:26px;font-weight:800;color:#7c3aed;line-height:1;margin-left:auto}
   @media (prefers-color-scheme: dark){
     .conf{background:#2a1a47;border-color:#a78bfa;color:#c4b5fd}
     .conf b{color:#c4b5fd}
   }
-  .src{font-size:11.5px;color:var(--muted);margin-top:9px;padding-top:7px;
-    border-top:1px dashed var(--line)}
-  .chart .cap{font-size:13px;color:var(--muted);padding:0 8px 4px}
-  footer{margin-top:38px;font-size:12.5px;color:var(--muted);line-height:1.7}
-  footer a{color:var(--accent);text-decoration:none}
+  .src{font-size:11.5px;color:var(--muted);margin-top:10px;padding-top:8px;
+    border-top:1px solid var(--line)}
+  footer{margin-top:48px;padding-top:16px;border-top:3px double var(--ink);
+    font-size:12.5px;color:var(--muted);line-height:1.75}
+  footer a{color:var(--accent);text-decoration:none;font-weight:600}
+  footer a:hover{text-decoration:underline}
   .err{color:#dc2626}
-  .refresh-wrap{margin-left:auto;display:flex;align-items:center;gap:10px}
-  .refresh-wrap .updated{margin-top:0}
-  .refresh{background:var(--accent);color:#fff;border:none;cursor:pointer;
-    border-radius:999px;padding:9px 20px;font-size:15px;font-weight:700;
-    box-shadow:var(--shadow);font-family:inherit}
-  .refresh:active{transform:scale(.97)}
-  .refresh[disabled]{opacity:.55;cursor:default}
+  @media (prefers-reduced-motion: reduce){
+    header{animation:none}
+    .ov,.day,.refresh{transition:none}
+  }
 </style>
 </head>
 <body>
@@ -98,17 +109,11 @@
 
   <div class="ridge">
     <svg viewBox="0 0 720 120" width="100%" role="img" aria-label="海拔剖面">
-      <defs>
-        <linearGradient id="rg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#1d6fb8" stop-opacity=".28"/>
-          <stop offset="1" stop-color="#1d6fb8" stop-opacity=".03"/>
-        </linearGradient>
-      </defs>
-      <path d="M40,120 L40,86 L330,86 L470,34 L600,14 L680,14 L680,120 Z" fill="url(#rg)"/>
-      <path d="M40,86 L330,86 L470,34 L600,14 L680,14" fill="none" stroke="#1d6fb8" stroke-width="2.5" stroke-linejoin="round"/>
-      <circle cx="90" cy="86" r="4.5" fill="#1d6fb8"/>
-      <circle cx="470" cy="34" r="4.5" fill="#1d6fb8"/>
-      <circle cx="620" cy="14" r="4.5" fill="#c96a08"/>
+            <path d="M40,120 L40,86 L330,86 L470,34 L600,14 L680,14 L680,120 Z" fill="#17517e" fill-opacity=".10"/>
+      <path d="M40,86 L330,86 L470,34 L600,14 L680,14" fill="none" stroke="#17517e" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="90" cy="86" r="4.5" fill="#17517e"/>
+      <circle cx="470" cy="34" r="4.5" fill="#17517e"/>
+      <circle cx="620" cy="14" r="4.5" fill="#b25a06"/>
       <text x="90" y="72" font-size="13" font-weight="700" fill="currentColor" text-anchor="middle">春陽山莊</text>
       <text x="90" y="106" font-size="11.5" fill="currentColor" opacity=".55" text-anchor="middle">約 1,220 m</text>
       <text x="470" y="20" font-size="13" font-weight="700" fill="currentColor" text-anchor="middle">天池山莊</text>
@@ -223,7 +228,7 @@ function renderPlace(p, data){
     '<div class="place-head"><h3>'+p.name+'</h3><span class="meta">'+p.meta+'</span>'
     + '<a href="'+p.windy+'" target="_blank" rel="noopener">Windy 定點預報 ↗</a></div>'
     + '<div class="days">'+cards+'</div>'
-    + '<div class="chart"><div class="cap"></div><div class="svg"></div></div>';
+;
 
   return sec;
 }
