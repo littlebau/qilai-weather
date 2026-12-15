@@ -143,7 +143,7 @@
   <div class="tabs" id="tabs">
     <button class="tab" data-ver="windy" type="button">Windy 版</button>
     <button class="tab" data-ver="cwa" type="button">中央氣象署版</button>
-    <button class="tab on" data-ver="ecmwf" type="button">ECMWF 版</button>
+    <button class="tab on" data-ver="ecmwf" type="button">ECMWF 天氣模型版</button>
   </div>
   <div class="ver-note" id="verNote"></div>
   <div class="overview" id="overview"></div>
@@ -152,7 +152,7 @@
   <div id="places"></div>
 
   <footer>
-    三種版本各用一個來源：Windy 版是 Windy 天池定點預報（預設 Meteoblue AI）、中央氣象署版是氣象署「奇萊主山南峰」登山天氣，兩者每天早上同步更新；ECMWF 版是 ECMWF 模式依海拔修正、開啟頁面即時抓取。信心度為 Meteoblue 可預測性指標，放在 Windy 版。中央氣象署登山天氣頁：<a href="https://www.cwa.gov.tw/V8/C/L/Mountain/Mountain.html?PID=D014" target="_blank" rel="noopener">中央氣象署「奇萊主山南峰」登山天氣</a>。
+    三種版本各用一個來源：Windy 版是 Windy 天池定點預報（預設 Meteoblue AI）、中央氣象署版是氣象署「奇萊主山南峰」登山天氣，兩者每天早上同步更新；ECMWF 天氣模型版是 ECMWF 天氣模型依海拔修正、開啟頁面即時抓取。信心度為 Meteoblue 可預測性指標，Windy 版與 ECMWF 天氣模型版都有。中央氣象署登山天氣頁：<a href="https://www.cwa.gov.tw/V8/C/L/Mountain/Mountain.html?PID=D014" target="_blank" rel="noopener">中央氣象署「奇萊主山南峰」登山天氣</a>。
   </footer>
 </div>
 
@@ -172,7 +172,7 @@ let VERSION = "ecmwf";
 const VER_NOTES = {
   windy: "Windy 三地定點預報（春陽山莊／天池山莊／奇萊南峰，預設 Meteoblue AI），每天早上同步更新。Windy 免費版約涵蓋未來 7 天，未涵蓋的日期顯示「尚未涵蓋」。",
   cwa: "中央氣象署登山天氣「奇萊主山南峰」（奇萊南峰，海拔 3,358 公尺，在天池山莊正北方約 1.7 公里、高 498 公尺，溫度約低 3°C），每天早上同步更新。一週預報未涵蓋的日期顯示「尚未涵蓋」。",
-  ecmwf: "ECMWF 模式依海拔修正的定點預報，開啟頁面即時抓取，三地四天都有數字。"
+  ecmwf: "ECMWF 天氣模型依海拔修正的定點預報，開啟頁面即時抓取，三地四天都有數字。信心為 Meteoblue 可預測性指標，每天早上同步更新。"
 };
 const DATES = ["2026-12-21","2026-12-22","2026-12-23","2026-12-24"];
 const WEEK = ["日","一","二","三","四","五","六"];
@@ -257,7 +257,8 @@ function renderOverview(all, daily){
           + '<div class="rainbar"><i style="width:'+(rain==null?0:rain)+'%"></i></div>';
       });
       el.innerHTML = '<div class="date">'+fmtDate(date)+'</div>'
-        + '<div class="wx">天池：'+(WX[tianchi.weather_code[i]]||"—")+'・來源：ECMWF 模式</div>' + rows;
+        + '<div class="wx">天池：'+(WX[tianchi.weather_code[i]]||"—")+'・來源：ECMWF 天氣模型</div>' + rows
+        + confidence(daily, i);
     }
     box.appendChild(el);
   });
@@ -279,7 +280,7 @@ function renderPlace(p, data){
       + '<div class="row">降雨 <b>'+r0(d.precipitation_probability_max[i])+'%</b>・<b>'+r1(d.precipitation_sum[i])+' mm</b></div>'
       + '<div class="row">風 <b>'+r0(d.wind_speed_10m_max[i])+'</b>・陣風 <b>'+r0(d.wind_gusts_10m_max[i])+' km/h</b></div>'
       + '<div class="row">日出 '+hm(d.sunrise[i])+'・日落 '+hm(d.sunset[i])+'</div>'
-      + '<div class="src">來源：ECMWF 模式</div>'
+      + '<div class="src">來源：ECMWF 天氣模型</div>'
       + '</div>';
   });
   sec.innerHTML =
