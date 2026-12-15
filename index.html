@@ -118,10 +118,11 @@
   <header>
     <h1>奇萊南華天氣看板</h1>
     <span class="sub">12/21（一）– 12/24（四）<span id="countdown"></span></span>
-    <span class="refresh-wrap"><span class="updated" id="updated">載入中…</span><button class="refresh" id="refreshBtn" type="button">按我即時更新</button></span>
+    <span class="refresh-wrap"><span class="updated" id="updated">載入中…</span></span>
   </header>
 
   <div class="daily" id="daily" style="display:none"></div>
+  <p class="ver-note">每天早上七點半更新，或版主要求 Muse 助理更新。</p>
 
   <div class="ridge">
     <svg viewBox="0 0 720 120" width="100%" role="img" aria-label="海拔剖面">
@@ -294,8 +295,6 @@ function renderPlace(p, data){
 
 let LAST = null;
 async function loadAll(){
-  const btn = document.getElementById("refreshBtn");
-  btn.disabled = true; btn.textContent = "更新中…";
   document.getElementById("overview").innerHTML = "";
   document.getElementById("places").innerHTML = "";
   let daily = null;
@@ -326,11 +325,9 @@ async function loadAll(){
     document.getElementById("updated").textContent = "更新日期：" + t + "（台北時間）";
   }catch(e){
     document.getElementById("updated").innerHTML =
-      '<span class="err">天氣資料載入失敗，請按「按我即時更新」再試一次。</span>';
+      '<span class="err">天氣資料載入失敗，請重新整理頁面再試一次。</span>';
   }
-  btn.disabled = false; btn.textContent = "按我即時更新";
 }
-document.getElementById("refreshBtn").addEventListener("click", loadAll);
 document.querySelectorAll("#tabs .tab").forEach(btn=>{
   btn.addEventListener("click", ()=>{
     document.querySelectorAll("#tabs .tab").forEach(b=>b.classList.remove("on"));
