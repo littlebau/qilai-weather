@@ -207,7 +207,7 @@ async function fetchPlace(p){
 function confidence(daily, i){
   const c = daily && daily.confidence && daily.confidence[DATES[i]];
   if(c == null) return "";
-  return '<div class="conf">信心（Meteoblue 可預測性）<b>' + c + '%</b></div>';
+  return '<div class="conf">可預測性<b>' + c + '%</b></div>';
 }
 
 function renderOverview(all, daily){
