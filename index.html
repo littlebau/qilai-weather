@@ -141,9 +141,9 @@
   </div>
 
   <div class="tabs" id="tabs">
-    <button class="tab on" data-ver="windy" type="button">Windy 版</button>
+    <button class="tab" data-ver="windy" type="button">Windy 版</button>
     <button class="tab" data-ver="cwa" type="button">中央氣象署版</button>
-    <button class="tab" data-ver="ecmwf" type="button">ECMWF 版</button>
+    <button class="tab on" data-ver="ecmwf" type="button">ECMWF 版</button>
   </div>
   <div class="ver-note" id="verNote"></div>
   <div class="overview" id="overview"></div>
@@ -168,7 +168,7 @@ const PLACES = [
    lat:24.061222, lon:121.279806, elev:3358,
    windy:"https://www.windy.com/24.061/121.280?24.061,121.280,11"},
 ];
-let VERSION = "windy";
+let VERSION = "ecmwf";
 const VER_NOTES = {
   windy: "Windy 三地定點預報（春陽山莊／天池山莊／奇萊南峰，預設 Meteoblue AI），每天早上同步更新。Windy 免費版約涵蓋未來 7 天，未涵蓋的日期顯示「尚未涵蓋」。",
   cwa: "中央氣象署登山天氣「奇萊主山南峰」（奇萊南峰，海拔 3,358 公尺，在天池山莊正北方約 1.7 公里、高 498 公尺，溫度約低 3°C），每天早上同步更新。一週預報未涵蓋的日期顯示「尚未涵蓋」。",
