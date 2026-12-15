@@ -200,7 +200,7 @@ async function fetchPlace(p){
     + "&hourly=temperature_2m"
     + "&models=ecmwf_ifs025&timezone=Asia%2FTaipei"
     + "&start_date=" + DATES[0] + "&end_date=" + DATES[DATES.length-1];
-  const res = await fetch(url);
+  const res = await fetch(url + "&_=" + Date.now(), {cache:"no-store"});
   if(!res.ok) throw new Error("HTTP " + res.status);
   return res.json();
 }
@@ -211,15 +211,6 @@ function confidence(daily, i){
   return '<div class="conf">可預測性<b>' + c + '%</b></div>';
 }
 
-function wxLabel(d, i){
-  const mm = d.precipitation_sum[i] || 0;
-  if(mm >= 10) return "雨";
-  if(mm >= 2.5) return "小雨";
-  if(mm >= 0.1) return "毛毛雨";
-  const code = d.weather_code[i];
-  if(code >= 45) return "多雲";
-  return WX[code] || "—";
-}
 function renderOverview(all, daily){
   const box = document.getElementById("overview");
   box.innerHTML = "";
@@ -274,7 +265,7 @@ function renderOverview(all, daily){
           + '<div class="rainbar"><i style="width:'+(rain==null?0:rain)+'%"></i></div>';
       });
       el.innerHTML = '<div class="date">'+fmtDate(date)+'</div>'
-        + '<div class="wx">天池：'+wxLabel(tianchi, i)+'・來源：ECMWF 天氣模型</div>' + rows
+        + '<div class="wx">天池：'+(WX[tianchi.weather_code[i]]||"—")+'・來源：ECMWF 天氣模型</div>' + rows
         + confidence(daily, i);
     }
     box.appendChild(el);
@@ -291,7 +282,7 @@ function renderPlace(p, data){
   DATES.forEach((date,i)=>{
     cards += '<div class="day">'
       + '<div class="date">'+fmtDate(date)+'</div>'
-      + '<div class="wx">'+wxLabel(d, i)+'</div>'
+      + '<div class="wx">'+(WX[d.weather_code[i]]||"—")+'</div>'
       + '<div class="temp"><span class="lo">'+r1(d.temperature_2m_min[i])+'°</span> – <span class="hi">'+r1(d.temperature_2m_max[i])+'°C</span></div>'
       + '<div class="row">體感 <b>'+r1(d.apparent_temperature_min[i])+' – '+r1(d.apparent_temperature_max[i])+'°C</b></div>'
       + '<div class="row">降雨 <b>'+r0(d.precipitation_probability_max[i])+'%</b>・<b>'+r1(d.precipitation_sum[i])+' mm</b></div>'
