@@ -261,11 +261,11 @@ function renderOverview(all, daily){
         const rain = d.precipitation_probability_max[i];
         rows += '<div class="prow"><span class="pname">'+p.short+'</span>'
           + '<span class="ptemp"><span class="lo">'+r1(d.temperature_2m_min[i])+'°</span>–<span class="hi">'+r1(d.temperature_2m_max[i])+'°</span></span>'
-          + '<span class="prain">雨 '+r0(rain)+'%</span></div>'
+          + '<span class="prain">'+(WX[d.weather_code[i]]||"—")+'・雨 '+r0(rain)+'%</span></div>'
           + '<div class="rainbar"><i style="width:'+(rain==null?0:rain)+'%"></i></div>';
       });
       el.innerHTML = '<div class="date">'+fmtDate(date)+'</div>'
-        + '<div class="wx">天池：'+(WX[tianchi.weather_code[i]]||"—")+'・來源：ECMWF 天氣模型</div>' + rows
+        + '<div class="wx">三地天氣・來源：ECMWF 天氣模型</div>' + rows
         + confidence(daily, i);
     }
     box.appendChild(el);
