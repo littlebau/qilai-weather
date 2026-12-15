@@ -172,7 +172,7 @@ const PLACES = [
 let VERSION = "ecmwf";
 const VER_NOTES = {
   windy: "Windy 三地定點預報（春陽山莊／天池山莊／奇萊南峰，預設 Meteoblue AI），每天早上同步更新。Windy 免費版約涵蓋未來 7 天，未涵蓋的日期顯示「尚未涵蓋」。",
-  cwa: "中央氣象署登山天氣「奇萊主山南峰」（奇萊南峰，海拔 3,358 公尺，在天池山莊正北方約 1.7 公里、高 498 公尺，溫度約低 3°C），每天早上同步更新。一週預報未涵蓋的日期顯示「尚未涵蓋」。",
+  cwa: "中央氣象署三個預報點：春陽用原鄉部落「春陽」點；天池山莊氣象署沒有山莊預報點，用仁愛鄉鄉鎮預報（預報點在山下，溫度明顯比山莊高，只能看天氣型態）；奇萊南峰用登山天氣「奇萊主山南峰」點（海拔 3,358 公尺，在天池山莊正北方約 1.7 公里、高 498 公尺，溫度約低 3°C）。每天早上同步更新，未涵蓋的日期顯示「尚未涵蓋」。",
   ecmwf: "ECMWF 天氣模型依海拔修正的定點預報，開啟頁面即時抓取，三地四天都有數字。信心為 Meteoblue 可預測性指標，每天早上同步更新。"
 };
 const DATES = ["2026-12-21","2026-12-22","2026-12-23","2026-12-24"];
@@ -238,14 +238,21 @@ function renderOverview(all, daily){
         + body + confidence(daily, i);
     } else if(VERSION === "cwa"){
       const c = daily && daily.cwa && daily.cwa[date];
+      let body = "";
+      if(c){
+        PLACES.forEach(p=>{
+          const d = c[p.id];
+          body += '<div class="prow"><span class="pname">'+p.short+'</span>'
+            + (d
+              ? '<span class="ptemp" style="font-size:14.5px">白天 '+d.day+'</span></div>'
+                + '<div class="row">晚上 '+d.night+'</div>'
+              : '<span class="prain">尚未涵蓋</span></div>');
+        });
+      } else {
+        body = '<div class="none">中央氣象署尚未涵蓋這一天</div>';
+      }
       el.innerHTML = '<div class="date">'+fmtDate(date)+'</div>'
-        + (c
-          ? '<div class="wx">奇萊主山南峰・來源：中央氣象署</div>'
-            + '<div class="big">白天 '+c.day+'</div>'
-            + '<div class="big">晚上 '+c.night+'</div>'
-            + '<div class="row">降雨機率 <b>'+c.rain+'</b>・風力 <b>'+c.wind+'</b></div>'
-          : '<div class="wx">奇萊主山南峰・來源：中央氣象署</div>'
-            + '<div class="none">中央氣象署尚未涵蓋這一天</div>');
+        + '<div class="wx">三地預報點・來源：中央氣象署</div>' + body;
     } else {
       const tianchi = all[1].daily;
       let rows = "";
