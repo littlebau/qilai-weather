@@ -170,7 +170,7 @@ const PLACES = [
 ];
 let VERSION = "windy";
 const VER_NOTES = {
-  windy: "Windy 天池山莊定點預報（預設 Meteoblue AI），每天早上同步更新。Windy 免費版約涵蓋未來 7 天，未涵蓋的日期顯示「尚未涵蓋」。",
+  windy: "Windy 三地定點預報（春陽山莊／天池山莊／奇萊南峰，預設 Meteoblue AI），每天早上同步更新。Windy 免費版約涵蓋未來 7 天，未涵蓋的日期顯示「尚未涵蓋」。",
   cwa: "中央氣象署登山天氣「奇萊主山南峰」（奇萊南峰，海拔 3,358 公尺，在天池山莊正北方約 1.7 公里、高 498 公尺，溫度約低 3°C），每天早上同步更新。一週預報未涵蓋的日期顯示「尚未涵蓋」。",
   ecmwf: "ECMWF 模式依海拔修正的定點預報，開啟頁面即時抓取，三地四天都有數字。"
 };
@@ -219,16 +219,22 @@ function renderOverview(all, daily){
     el.className = "ov";
     if(VERSION === "windy"){
       const w = daily && daily.windy && daily.windy[date];
+      let body = "";
+      if(w){
+        PLACES.forEach(p=>{
+          const d = w[p.id];
+          body += '<div class="prow"><span class="pname">'+p.short+'</span>'
+            + (d
+              ? '<span class="ptemp" style="font-size:14.5px">'+d.temps+'</span></div>'
+                + '<div class="row">'+d.wx+'・雨量 '+d.rain+'・陣風最大 '+d.gust+'</div>'
+              : '<span class="prain">尚未涵蓋</span></div>');
+        });
+      } else {
+        body = '<div class="none">Windy 尚未涵蓋這一天</div>';
+      }
       el.innerHTML = '<div class="date">'+fmtDate(date)+'</div>'
-        + (w
-          ? '<div class="wx">天池山莊・來源：Windy（Meteoblue AI）</div>'
-            + '<div class="big">'+w.temps+'</div>'
-            + '<div class="row">'+w.wx+'</div>'
-            + '<div class="row">雨量 <b>'+w.rain+'</b></div>'
-            + '<div class="row">陣風最大 <b>'+w.gust+'</b></div>'
-          : '<div class="wx">天池山莊・來源：Windy（Meteoblue AI）</div>'
-            + '<div class="none">Windy 尚未涵蓋這一天</div>')
-        + confidence(daily, i);
+        + '<div class="wx">三地定點・來源：Windy（Meteoblue AI）</div>'
+        + body + confidence(daily, i);
     } else if(VERSION === "cwa"){
       const c = daily && daily.cwa && daily.cwa[date];
       el.innerHTML = '<div class="date">'+fmtDate(date)+'</div>'
