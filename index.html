@@ -44,8 +44,8 @@
   h2.sec{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
     font-size:26px;font-weight:800;letter-spacing:.03em;margin:40px 0 16px;
     padding-bottom:8px;border-bottom:1px solid var(--line)}
-  .overview{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-  @media (max-width:720px){ .overview{grid-template-columns:repeat(2,1fr)} }
+  .overview{display:grid;grid-template-columns:1fr;gap:14px}
+  
   .ov,.day{background:var(--card);border:1px solid var(--line);border-radius:8px;
     padding:16px;box-shadow:var(--shadow);transition:transform .15s ease}
   .ov:hover,.day:hover{transform:translateY(-2px)}
@@ -111,8 +111,9 @@
     header{animation:none}
     .ov,.day,.refresh{transition:none}
   }
-  .src{margin-top:14px;padding-top:10px;border-top:1px solid var(--line,#ddd)}
-  .src-title{font-weight:700;font-size:14px;margin-bottom:6px}
+  .srcs{display:grid;grid-template-columns:repeat(3,minmax(230px,1fr));gap:16px;overflow-x:auto;padding-bottom:6px}
+  .srcblk{min-width:230px}
+  .src-title{font-weight:700;font-size:14px;margin:10px 0 6px;padding-bottom:6px;border-bottom:2px solid var(--line)}
 </style>
 </head>
 <body>
@@ -202,7 +203,7 @@ function confidence(daily, i){
 }
 
 function srcBlock(title, body){
-  return '<div class="src"><div class="src-title">'+title+'</div>'+body+'</div>';
+  return '<div class="srcblk"><div class="src-title">'+title+'</div>'+body+'</div>';
 }
 function renderOverview(all, daily){
   const box = document.getElementById("overview");
@@ -251,9 +252,11 @@ function renderOverview(all, daily){
       cwa = '<div class="none">尚未涵蓋這一天</div>';
     }
     el.innerHTML = '<div class="date">'+fmtDate(date)+'</div>'
+      + '<div class="srcs">'
       + srcBlock("ECMWF 天氣模型", ecmwf)
       + srcBlock("Windy（Meteoblue AI）", windy)
       + srcBlock("中央氣象署", cwa)
+      + '</div>'
       + confidence(daily, i);
     box.appendChild(el);
   });
