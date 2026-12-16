@@ -150,7 +150,6 @@
   <div class="overview" id="overview"></div>
 
 
-  <div id="places"></div>
 
   <footer>
     三種版本各用一個來源：Windy 版是 Windy 三地定點預報（春陽山莊／天池山莊／奇萊南峰，預設 Meteoblue AI）、中央氣象署版是氣象署三地預報點（春陽部落／精英部落／奇萊主山南峰），兩者每天早上同步更新；ECMWF 天氣模型版是 ECMWF 天氣模型依海拔修正、開啟頁面即時抓取。信心度為 Meteoblue 可預測性指標，Windy 版與 ECMWF 天氣模型版都有。中央氣象署登山天氣頁：<a href="https://www.cwa.gov.tw/V8/C/L/Mountain/Mountain.html?PID=D014" target="_blank" rel="noopener">中央氣象署「奇萊主山南峰」登山天氣</a>。
@@ -261,7 +260,7 @@ function renderOverview(all, daily){
         const rain = d.precipitation_probability_max[i];
         rows += '<div class="prow"><span class="pname">'+p.short+'</span>'
           + '<span class="ptemp"><span class="lo">'+r1(d.temperature_2m_min[i])+'°</span>–<span class="hi">'+r1(d.temperature_2m_max[i])+'°</span></span>'
-          + '<span class="prain">'+(WX[d.weather_code[i]]||"—")+'・雨 '+r0(rain)+'%</span></div>'
+          + '<span class="prain">雨 '+r0(rain)+'%</span></div>'
           + '<div class="rainbar"><i style="width:'+(rain==null?0:rain)+'%"></i></div>';
       });
       el.innerHTML = '<div class="date">'+fmtDate(date)+'</div>'
@@ -274,36 +273,9 @@ function renderOverview(all, daily){
 
 
 
-function renderPlace(p, data){
-  const d = data.daily, hourly = data.hourly;
-  const sec = document.createElement("section");
-  sec.className = "place";
-  let cards = "";
-  DATES.forEach((date,i)=>{
-    cards += '<div class="day">'
-      + '<div class="date">'+fmtDate(date)+'</div>'
-      + '<div class="wx">'+(WX[d.weather_code[i]]||"—")+'</div>'
-      + '<div class="temp"><span class="lo">'+r1(d.temperature_2m_min[i])+'°</span> – <span class="hi">'+r1(d.temperature_2m_max[i])+'°C</span></div>'
-      + '<div class="row">體感 <b>'+r1(d.apparent_temperature_min[i])+' – '+r1(d.apparent_temperature_max[i])+'°C</b></div>'
-      + '<div class="row">降雨 <b>'+r0(d.precipitation_probability_max[i])+'%</b>・<b>'+r1(d.precipitation_sum[i])+' mm</b></div>'
-      + '<div class="row">風 <b>'+r0(d.wind_speed_10m_max[i])+'</b>・陣風 <b>'+r0(d.wind_gusts_10m_max[i])+' km/h</b></div>'
-      + '<div class="row">日出 '+hm(d.sunrise[i])+'・日落 '+hm(d.sunset[i])+'</div>'
-      + '<div class="src">來源：ECMWF 天氣模型</div>'
-      + '</div>';
-  });
-  sec.innerHTML =
-    '<div class="place-head"><h3>'+p.name+'</h3><span class="meta">'+p.meta+'</span>'
-    + '<a href="'+p.windy+'" target="_blank" rel="noopener">Windy 定點預報 ↗</a></div>'
-    + '<div class="days">'+cards+'</div>'
-;
-
-  return sec;
-}
-
 let LAST = null;
 async function loadAll(){
   document.getElementById("overview").innerHTML = "";
-  document.getElementById("places").innerHTML = "";
   let daily = null;
   try{
     const r = await fetch("data.json?t=" + Date.now());
@@ -321,12 +293,10 @@ async function loadAll(){
   const days = Math.ceil((trip - now) / 86400000);
   document.getElementById("countdown").textContent =
     days > 0 ? "・距離出發還有 " + days + " 天" : "";
-  const box = document.getElementById("places");
   try{
     const results = await Promise.all(PLACES.map(fetchPlace));
     LAST = {results: results, daily: daily};
     renderOverview(results, daily);
-    results.forEach((data,i)=> box.appendChild(renderPlace(PLACES[i], data)));
     const t = new Date().toLocaleString("zh-TW",{timeZone:"Asia/Taipei",
       year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false});
     document.getElementById("updated").textContent = "更新日期：" + t + "（台北時間）";
