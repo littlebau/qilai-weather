@@ -111,6 +111,8 @@
     header{animation:none}
     .ov,.day,.refresh{transition:none}
   }
+  .src{margin-top:14px;padding-top:10px;border-top:1px solid var(--line,#ddd)}
+  .src-title{font-weight:700;font-size:14px;margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -141,18 +143,13 @@
     <div class="cap">奇萊南峰在天池山莊正北方約 1.7 公里、高 498 公尺，溫度約低 3°C。</div>
   </div>
 
-  <div class="tabs" id="tabs">
-    <button class="tab" data-ver="windy" type="button">Windy 版</button>
-    <button class="tab" data-ver="cwa" type="button">中央氣象署版</button>
-    <button class="tab on" data-ver="ecmwf" type="button">ECMWF 天氣模型版</button>
-  </div>
-  <div class="ver-note" id="verNote"></div>
+  <div class="ver-note">同一天並列三種預報：ECMWF 天氣模型（開啟頁面即時抓取）、Windy（Meteoblue AI）、中央氣象署（春陽部落／精英部落／奇萊主山南峰）。Windy 與氣象署每天早上同步更新，未涵蓋的寫尚未涵蓋。</div>
   <div class="overview" id="overview"></div>
 
 
 
   <footer>
-    三種版本各用一個來源：Windy 版是 Windy 三地定點預報（春陽山莊／天池山莊／奇萊南峰，預設 Meteoblue AI）、中央氣象署版是氣象署三地預報點（春陽部落／精英部落／奇萊主山南峰），兩者每天早上同步更新；ECMWF 天氣模型版是 ECMWF 天氣模型依海拔修正、開啟頁面即時抓取。信心度為 Meteoblue 可預測性指標，Windy 版與 ECMWF 天氣模型版都有。中央氣象署登山天氣頁：<a href="https://www.cwa.gov.tw/V8/C/L/Mountain/Mountain.html?PID=D014" target="_blank" rel="noopener">中央氣象署「奇萊主山南峰」登山天氣</a>。
+    同一天並列三種預報方便比較：ECMWF 天氣模型依海拔修正、開啟頁面即時抓取；Windy 三地定點預報（春陽山莊／天池山莊／奇萊南峰，預設 Meteoblue AI）；中央氣象署三地預報點（春陽部落／精英部落／奇萊主山南峰）。Windy 與氣象署每天早上同步更新。中央氣象署登山天氣頁：<a href="https://www.cwa.gov.tw/V8/C/L/Mountain/Mountain.html?PID=D014" target="_blank" rel="noopener">中央氣象署「奇萊主山南峰」登山天氣</a>。
   </footer>
 </div>
 
@@ -168,12 +165,6 @@ const PLACES = [
    lat:24.061222, lon:121.279806, elev:3358,
    windy:"https://www.windy.com/24.061/121.280?24.061,121.280,11"},
 ];
-let VERSION = "ecmwf";
-const VER_NOTES = {
-  windy: "Windy 三地定點預報（春陽山莊／天池山莊／奇萊南峰，預設 Meteoblue AI），每天早上同步更新。Windy 免費版約涵蓋未來 7 天，未涵蓋的日期顯示「尚未涵蓋」。",
-  cwa: "中央氣象署三個預報點：春陽用原鄉部落「春陽」點；天池山莊地址在仁愛鄉精英村，用原鄉部落「精英」點（預報點在精英部落、比山莊低，溫度比山莊高，只能看天氣型態）；奇萊南峰用登山天氣「奇萊主山南峰」點（海拔 3,358 公尺，在天池山莊正北方約 1.7 公里、高 498 公尺，溫度約低 3°C）。每天早上同步更新，未涵蓋的日期顯示「尚未涵蓋」。",
-  ecmwf: "ECMWF 天氣模型依海拔修正的定點預報，開啟頁面即時抓取，三地四天都有數字。信心為 Meteoblue 可預測性指標，每天早上同步更新。"
-};
 const DATES = ["2026-12-21","2026-12-22","2026-12-23","2026-12-24"];
 const WEEK = ["日","一","二","三","四","五","六"];
 const WX = {0:"晴",1:"晴時多雲",2:"多雲時晴",3:"陰",45:"霧",48:"霧淞",
@@ -210,63 +201,60 @@ function confidence(daily, i){
   return '<div class="conf">可預測性<b>' + c + '%</b></div>';
 }
 
+function srcBlock(title, body){
+  return '<div class="src"><div class="src-title">'+title+'</div>'+body+'</div>';
+}
 function renderOverview(all, daily){
   const box = document.getElementById("overview");
   box.innerHTML = "";
-  document.getElementById("verNote").textContent = VER_NOTES[VERSION];
   DATES.forEach((date,i)=>{
     const el = document.createElement("div");
     el.className = "ov";
-    if(VERSION === "windy"){
-      const w = daily && daily.windy && daily.windy[date];
-      let body = "";
-      if(w){
-        PLACES.forEach(p=>{
-          const d = w[p.id];
-          body += '<div class="prow"><span class="pname">'+p.short+'</span>'
-            + (d
-              ? '<span class="ptemp" style="font-size:14.5px">'+d.temps+'</span></div>'
-                + '<div class="row">'+d.wx+'・雨量 '+d.rain+'・陣風最大 '+d.gust+'</div>'
-              : '<span class="prain">尚未涵蓋</span></div>');
-        });
-      } else {
-        body = '<div class="none">Windy 尚未涵蓋這一天</div>';
-      }
-      el.innerHTML = '<div class="date">'+fmtDate(date)+'</div>'
-        + '<div class="wx">三地定點・來源：Windy（Meteoblue AI）</div>'
-        + body + confidence(daily, i);
-    } else if(VERSION === "cwa"){
-      const c = daily && daily.cwa && daily.cwa[date];
-      let body = "";
-      if(c){
-        PLACES.forEach(p=>{
-          const d = c[p.id];
-          body += '<div class="prow"><span class="pname">'+p.short+'</span>'
-            + (d
-              ? '<span class="ptemp" style="font-size:14.5px">白天 '+d.day+'</span></div>'
-                + '<div class="row">晚上 '+d.night+'</div>'
-              : '<span class="prain">尚未涵蓋</span></div>');
-        });
-      } else {
-        body = '<div class="none">中央氣象署尚未涵蓋這一天</div>';
-      }
-      el.innerHTML = '<div class="date">'+fmtDate(date)+'</div>'
-        + '<div class="wx">三地預報點・來源：中央氣象署</div>' + body;
-    } else {
-      const tianchi = all[1].daily;
-      let rows = "";
-      PLACES.forEach((p,k)=>{
-        const d = all[k].daily;
-        const rain = d.precipitation_probability_max[i];
-        rows += '<div class="prow"><span class="pname">'+p.short+'</span>'
-          + '<span class="ptemp"><span class="lo">'+r1(d.temperature_2m_min[i])+'°</span>–<span class="hi">'+r1(d.temperature_2m_max[i])+'°</span></span>'
-          + '<span class="prain">雨 '+r0(rain)+'%</span></div>'
-          + '<div class="rainbar"><i style="width:'+(rain==null?0:rain)+'%"></i></div>';
+    // ECMWF
+    let ecmwf = "";
+    PLACES.forEach((p,k)=>{
+      const d = all[k].daily;
+      const rain = d.precipitation_probability_max[i];
+      ecmwf += '<div class="prow"><span class="pname">'+p.short+'</span>'
+        + '<span class="ptemp"><span class="lo">'+r1(d.temperature_2m_min[i])+'°</span>–<span class="hi">'+r1(d.temperature_2m_max[i])+'°</span></span>'
+        + '<span class="prain">雨 '+r0(rain)+'%</span></div>'
+        + '<div class="rainbar"><i style="width:'+(rain==null?0:rain)+'%"></i></div>';
+    });
+    // Windy
+    const w = daily && daily.windy && daily.windy[date];
+    let windy = "";
+    if(w){
+      PLACES.forEach(p=>{
+        const d = w[p.id];
+        windy += '<div class="prow"><span class="pname">'+p.short+'</span>'
+          + (d
+            ? '<span class="ptemp" style="font-size:14.5px">'+d.temps+'</span></div>'
+              + '<div class="row">'+d.wx+'・雨量 '+d.rain+'・陣風最大 '+d.gust+'</div>'
+            : '<span class="prain">尚未涵蓋</span></div>');
       });
-      el.innerHTML = '<div class="date">'+fmtDate(date)+'</div>'
-        + '<div class="wx">三地天氣・來源：ECMWF 天氣模型</div>' + rows
-        + confidence(daily, i);
+    } else {
+      windy = '<div class="none">尚未涵蓋這一天</div>';
     }
+    // CWA
+    const c = daily && daily.cwa && daily.cwa[date];
+    let cwa = "";
+    if(c){
+      PLACES.forEach(p=>{
+        const d = c[p.id];
+        cwa += '<div class="prow"><span class="pname">'+p.short+'</span>'
+          + (d
+            ? '<span class="ptemp" style="font-size:14.5px">白天 '+d.day+'</span></div>'
+              + '<div class="row">晚上 '+d.night+'</div>'
+            : '<span class="prain">尚未涵蓋</span></div>');
+      });
+    } else {
+      cwa = '<div class="none">尚未涵蓋這一天</div>';
+    }
+    el.innerHTML = '<div class="date">'+fmtDate(date)+'</div>'
+      + srcBlock("ECMWF 天氣模型", ecmwf)
+      + srcBlock("Windy（Meteoblue AI）", windy)
+      + srcBlock("中央氣象署", cwa)
+      + confidence(daily, i);
     box.appendChild(el);
   });
 }
@@ -305,13 +293,6 @@ async function loadAll(){
       '<span class="err">天氣資料載入失敗，請重新整理頁面再試一次。</span>';
   }
 }
-document.querySelectorAll("#tabs .tab").forEach(btn=>{
-  btn.addEventListener("click", ()=>{
-    document.querySelectorAll("#tabs .tab").forEach(b=>b.classList.remove("on"));
-    btn.classList.add("on");
-    VERSION = btn.dataset.ver;
-    if(LAST) renderOverview(LAST.results, LAST.daily);
-  });
 });
 loadAll();
 </script>
