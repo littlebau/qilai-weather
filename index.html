@@ -115,6 +115,13 @@
   .srcblk{min-width:230px}
   .src-title{font-weight:700;font-size:14px;margin:10px 0 6px;padding-bottom:6px;border-bottom:2px solid var(--line)}
 .updmeta{font-weight:700;font-size:14px;margin:8px 0;line-height:1.6}
+  .itin{margin-top:22px;background:var(--card);border:1px solid var(--line);
+    border-left:5px solid var(--warm);border-radius:8px;padding:16px 20px;box-shadow:var(--shadow)}
+  .itin h2{margin:0 0 4px;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
+    font-size:22px;font-weight:800;letter-spacing:.03em}
+  .itin .iday{font-weight:800;margin:14px 0 4px}
+  .itin ul{margin:0;padding-left:20px}
+  .itin li{margin:2px 0;font-size:15.5px}
 </style>
 </head>
 <body>
@@ -125,6 +132,8 @@
     <span class="refresh-wrap"><span class="updated" id="updated">載入中…</span></span>
   </header>
   <p class="updmeta">一開始：2026/12/21–12/24 行程天氣｜更新：每日更新到行程結束｜範圍：春陽、天池、奇萊南峰三地三模型</p>
+
+  <div class="itin" id="itin" style="display:none"></div>
 
   <div class="daily" id="daily" style="display:none"></div>
   <p class="ver-note">每天早上七點半更新，或版主要求 Muse 助理更新。</p>
@@ -279,6 +288,16 @@ async function loadAll(){
       el.style.display = "";
       el.innerHTML = "<span class='tag'>每日更新</span><b>" + j.date + "</b>　"
         + j.lines.map(s => s.replace(/</g,"&lt;")).join(" ");
+      if(j.itinerary_summary && j.itinerary_summary.length){
+        const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+        const box = document.getElementById("itin");
+        box.style.display = "";
+        box.innerHTML = "<h2>主要行程氣溫與降雨</h2>"
+          + j.itinerary_summary.map(d =>
+              '<div class="iday">' + esc(d.day) + '</div><ul>'
+              + d.items.map(s => '<li>' + esc(s) + '</li>').join("")
+              + '</ul>').join("");
+      }
     }
   }catch(e){}
   const now = new Date();
