@@ -122,6 +122,7 @@
   .itin .iday{font-weight:800;margin:14px 0 4px}
   .itin ul{margin:0;padding-left:20px}
   .itin li{margin:2px 0;font-size:15.5px}
+  .itin .note{color:var(--muted);font-size:13.5px;margin:2px 0 6px}
 </style>
 </head>
 <body>
@@ -293,6 +294,7 @@ async function loadAll(){
         const box = document.getElementById("itin");
         box.style.display = "";
         box.innerHTML = "<h2>主要行程氣溫與降雨</h2>"
+          + (j.itinerary_note ? '<div class="note">' + esc(j.itinerary_note) + '</div>' : "")
           + j.itinerary_summary.map(d =>
               '<div class="iday">' + esc(d.day) + '</div><ul>'
               + d.items.map(s => '<li>' + esc(s) + '</li>').join("")
